@@ -1,10 +1,14 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { AgentResponse, BusinessSummary } from "@voiceledger/shared";
 import {
   getBusinessOverview,
+  getVoiceStatus,
   resetDemoSession,
   sendAgentMessage,
+  synthesizeSpeech,
+  transcribeAudio,
   type BusinessOverview,
+  type VoiceStatus,
 } from "./lib/api.js";
 
 const ngnFormatter = new Intl.NumberFormat("en-NG", {
@@ -43,6 +47,13 @@ export function App() {
   const [command, setCommand] = useState("");
   const [agentResponse, setAgentResponse] = useState<AgentResponse | null>(null);
   const [sending, setSending] = useState(false);
+  const [voiceStatus, setVoiceStatus] = useState<VoiceStatus | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const audioUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -58,6 +69,15 @@ export function App() {
     };
   }, []);
 
+  useEffect(() => {
+    getVoiceStatus()
+      .then(setVoiceStatus)
+      .catch(() => setVoiceStatus({ enabled: false, transcriptionEnabled: false, speechEnabled: false }));
+    return () => {
+      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+    };
+  }, []);
+
   async function handleReset() {
     setResetting(true);
     setError("");
@@ -65,6 +85,9 @@ export function App() {
       setOverview(await resetDemoSession());
       setAgentResponse(null);
       setCommand("");
+      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+      audioUrlRef.current = null;
+      setAudioUrl(null);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not reset the demo.");
     } finally {
@@ -81,6 +104,20 @@ export function App() {
       const reply = await sendAgentMessage(message, crypto.randomUUID());
       setAgentResponse(reply);
       setCommand("");
+      if (voiceStatus?.speechEnabled) {
+        try {
+          const audio = await synthesizeSpeech(reply.text);
+          if (audio) {
+            const bytes = Uint8Array.from(atob(audio.audioBase64), (character) => character.charCodeAt(0));
+            const url = URL.createObjectURL(new Blob([bytes], { type: audio.contentType }));
+            if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+            audioUrlRef.current = url;
+            setAudioUrl(url);
+          }
+        } catch {
+          setAudioUrl(null);
+        }
+      }
       setOverview(await getBusinessOverview());
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not send the message.");
@@ -92,6 +129,55 @@ export function App() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void handleSend(command);
+  }
+
+  async function handleTranscription(audio: Blob) {
+    setTranscribing(true);
+    setError("");
+    try {
+      const text = await transcribeAudio(audio);
+      setCommand(text);
+      await handleSend(text);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not transcribe the audio.");
+    } finally {
+      setTranscribing(false);
+    }
+  }
+
+  async function handleVoiceToggle() {
+    if (recording) {
+      mediaRecorderRef.current?.stop();
+      return;
+    }
+    if (!voiceStatus?.transcriptionEnabled) {
+      setError("Voice is not configured here. Use the text box instead.");
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setError("This browser cannot record audio. Use the text box instead.");
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) audioChunksRef.current.push(event.data);
+      };
+      recorder.onstop = () => {
+        for (const track of stream.getTracks()) track.stop();
+        const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        setRecording(false);
+        void handleTranscription(blob);
+      };
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setRecording(true);
+    } catch {
+      setError("Microphone access was not granted. Use the text box instead.");
+    }
   }
 
   const summary = overview?.summary;
@@ -155,12 +241,26 @@ export function App() {
 
               <div className="mt-10 grid h-44 place-items-center rounded-3xl border border-teal-300/20 bg-teal-300/[0.04]">
                 <div className="relative grid h-24 w-24 place-items-center">
-                  <span className="absolute h-24 w-24 animate-ping rounded-full bg-teal-300/10" />
+                  <span className={`absolute h-24 w-24 rounded-full bg-teal-300/10 ${recording ? "animate-ping" : ""}`} />
                   <span className="absolute h-16 w-16 rounded-full border border-teal-300/30" />
                   <span className="grid h-12 w-12 place-items-center rounded-full bg-teal-300 text-xl font-bold text-slate-950">
                     V
                   </span>
                 </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => void handleVoiceToggle()}
+                  disabled={transcribing || sending}
+                  className="rounded-full border border-teal-300/40 bg-teal-300/10 px-5 py-2.5 text-sm font-medium text-teal-100 transition hover:bg-teal-300/20 disabled:opacity-40"
+                >
+                  {recording ? "Stop recording" : transcribing ? "Transcribing..." : "Speak to VoiceLedger"}
+                </button>
+                <span className="text-xs text-emerald-100/40">
+                  {voiceStatus?.transcriptionEnabled ? "Voice ready" : "Text fallback ready"}
+                </span>
               </div>
 
               <form onSubmit={handleSubmit} className="mt-6 rounded-2xl border border-white/10 bg-black/20 p-3">
@@ -193,6 +293,15 @@ export function App() {
                     <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-emerald-100/40">
                       {agentResponse.actions[0]?.status.replaceAll("_", " ")}
                     </p>
+                  )}
+                  {audioUrl && (
+                    <button
+                      type="button"
+                      onClick={() => void new Audio(audioUrl).play()}
+                      className="mt-3 rounded-full border border-teal-300/30 px-3 py-1.5 text-xs text-teal-100"
+                    >
+                      Play voice reply
+                    </button>
                   )}
                 </div>
               )}

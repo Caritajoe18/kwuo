@@ -1,6 +1,6 @@
 # VoiceLedger Implementation Plan
 
-Status: Phase 3 implemented
+Status: Phase 4 implemented
 
 Date: 2026-11-27
 Source: user-provided project brief for “AI-Powered Business Operations with Agentic Payments on Solana”
@@ -364,6 +364,12 @@ All routes require the demo session header or cookie.
 - `POST /api/invoices/:id/payment`: body `{ amount }`; posts cash/accounts-receivable journal lines and updates invoice status to `partially_paid` or `paid`.
 - `GET /api/sales`, `GET /api/expenses`, `GET /api/inventory`, `GET /api/customers`, `GET /api/suppliers`, `GET /api/invoices`: list scoped records.
 - `GET /api/ledger`: returns journal entries and computed account balances; every returned entry must have equal debits and credits.
+
+### 7.6 Voice contracts
+
+- `GET /api/voice/status`: reports whether ElevenLabs credentials are configured. The core demo must remain usable when `enabled` is `false`.
+- `POST /api/voice/transcribe`: accepts raw audio body with `Content-Type: audio/*`; sends the bytes to ElevenLabs STT from the backend only and returns `{ text }`. API keys never reach the browser.
+- `POST /api/voice/speak`: accepts `{ text }`; returns base64 audio with its content type, or `audio: null` when voice is unavailable. The UI keeps the typed response as the source of truth and treats audio as presentation only.
 
 ## 8. Data and Accounting Design
 

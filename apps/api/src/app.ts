@@ -11,6 +11,7 @@ import {
   RecordExpenseInputSchema,
   RecordInvoicePaymentInputSchema,
   RecordSaleInputSchema,
+  VoiceSpeakInputSchema,
 } from "@voiceledger/shared";
 import { handleAgentMessage } from "./agent.js";
 import { ServiceError } from "./errors.js";
@@ -26,6 +27,7 @@ import {
 import { getBusinessSummary, getLedger } from "./reporting.js";
 import { requireSession } from "./session.js";
 import { store } from "./store.js";
+import { getVoiceStatus, synthesizeSpeech, transcribeAudio } from "./voice.js";
 
 function businessFrom(req: Request, res: Response) {
   const session = req.demoSession;
@@ -125,6 +127,36 @@ export function createApp() {
     if (!business) return;
     const input = AgentMessageSchema.parse(req.body);
     res.json(handleAgentMessage(business, input));
+  });
+
+  app.get("/api/voice/status", requireSession, (_req, res) => {
+    res.json(getVoiceStatus());
+  });
+
+  app.post(
+    "/api/voice/transcribe",
+    requireSession,
+    express.raw({ type: ["audio/*", "application/octet-stream"], limit: "12mb" }),
+    (req, res, next) => {
+      const audio = req.body;
+      const mimeType = req.header("content-type") ?? "audio/webm";
+      void Promise.resolve()
+        .then(() => {
+          if (!Buffer.isBuffer(audio) || audio.length === 0) {
+            throw new ServiceError("AUDIO_REQUIRED", 400, "Audio data is required.");
+          }
+          return transcribeAudio(audio, mimeType);
+        })
+        .then((text) => res.json({ text }))
+        .catch(next);
+    },
+  );
+
+  app.post("/api/voice/speak", requireSession, (req, res, next) => {
+    const input = VoiceSpeakInputSchema.parse(req.body);
+    void synthesizeSpeech(input.text)
+      .then((audio) => res.json({ audio }))
+      .catch(next);
   });
 
   app.post("/api/products", requireSession, (req, res) => {

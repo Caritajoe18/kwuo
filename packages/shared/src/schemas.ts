@@ -106,6 +106,10 @@ export const RecordInvoicePaymentInputSchema = z.object({
   amount: MoneySchema,
 });
 
+export const VoiceSpeakInputSchema = z.object({
+  text: z.string().min(1).max(2000),
+});
+
 export const SupplierSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -136,5 +140,6 @@ export type CreateCustomerInput = z.infer<typeof CreateCustomerInputSchema>;
 export type CreateSupplierInput = z.infer<typeof CreateSupplierInputSchema>;
 export type CreateInvoiceInput = z.infer<typeof CreateInvoiceInputSchema>;
 export type RecordInvoicePaymentInput = z.infer<typeof RecordInvoicePaymentInputSchema>;
+export type VoiceSpeakInput = z.infer<typeof VoiceSpeakInputSchema>;
 export type Supplier = z.infer<typeof SupplierSchema>;
 export type SupplierResearch = z.infer<typeof SupplierResearchSchema>;

@@ -83,6 +83,41 @@ export async function sendAgentMessage(
   return (await response.json()) as AgentResponse;
 }
 
+export interface VoiceStatus {
+  enabled: boolean;
+  transcriptionEnabled: boolean;
+  speechEnabled: boolean;
+}
+
+export interface SynthesizedSpeech {
+  audioBase64: string;
+  contentType: string;
+}
+
+export async function getVoiceStatus(): Promise<VoiceStatus> {
+  const response = await request("/api/voice/status");
+  return (await response.json()) as VoiceStatus;
+}
+
+export async function transcribeAudio(audio: Blob): Promise<string> {
+  const response = await request("/api/voice/transcribe", {
+    method: "POST",
+    headers: { "Content-Type": audio.type || "audio/webm" },
+    body: audio,
+  });
+  const body = (await response.json()) as { text: string };
+  return body.text;
+}
+
+export async function synthesizeSpeech(text: string): Promise<SynthesizedSpeech | null> {
+  const response = await request("/api/voice/speak", {
+    method: "POST",
+    body: JSON.stringify({ text }),
+  });
+  const body = (await response.json()) as { audio: SynthesizedSpeech | null };
+  return body.audio;
+}
+
 export async function resetDemoSession(): Promise<BusinessOverview> {
   const response = await request("/api/demo/reset", { method: "POST" });
   const body = (await response.json()) as { summary: BusinessSummary };
