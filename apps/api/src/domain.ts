@@ -89,6 +89,15 @@ export interface SupplierResearchRecord {
   createdAt: string;
 }
 
+export interface OnchainIdentity {
+  id: string;
+  pda: string;
+  authority: string;
+  signature: string;
+  explorerUrl: string;
+  createdAt: string;
+}
+
 export interface Invoice {
   id: string;
   customerId: string | null;
@@ -149,4 +158,5 @@ export interface BusinessData {
   auditEvents: AuditEvent[];
   paymentAuthorizations: PaymentAuthorization[];
   idempotencyRecords: IdempotencyRecord[];
+  onchainIdentities: OnchainIdentity[];
 }

@@ -2,6 +2,7 @@ node_modules/
 dist/
 coverage/
 .vite/
+target/
 .env
 .env.local
 *.log

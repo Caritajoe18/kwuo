@@ -19,6 +19,14 @@ export interface BusinessOverview {
     amount: string;
     at: string;
   }>;
+  onchainIdentities: Array<{
+    id: string;
+    pda: string;
+    authority: string;
+    signature: string;
+    explorerUrl: string;
+    createdAt: string;
+  }>;
   paymentAuthorizations: unknown[];
 }
 

@@ -366,6 +366,27 @@ export function App() {
                   Policy on
                 </span>
               </div>
+
+              <div className="mt-3 flex items-center justify-between rounded-2xl border border-white/5 bg-black/15 px-4 py-3">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.14em] text-emerald-100/45">Record verification</p>
+                  <p className="mt-1 text-xs text-emerald-100/40">
+                    {overview.onchainIdentities.length > 0 ? "Business identity published" : "Local demo records"}
+                  </p>
+                </div>
+                {overview.onchainIdentities[0] ? (
+                  <a
+                    href={overview.onchainIdentities[0].explorerUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs text-teal-200 underline decoration-teal-200/40 underline-offset-2"
+                  >
+                    View receipt
+                  </a>
+                ) : (
+                  <span className="text-xs text-emerald-100/35">Ready when configured</span>
+                )}
+              </div>
             </div>
 
             <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">

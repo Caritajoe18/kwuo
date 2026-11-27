@@ -1,6 +1,6 @@
 # VoiceLedger Implementation Plan
 
-Status: Phase 5 implemented
+Status: Phase 6 implemented; Devnet deployment pending configured authority key
 
 Date: 2026-11-27
 Source: user-provided project brief for “AI-Powered Business Operations with Agentic Payments on Solana”
@@ -376,6 +376,12 @@ All routes require the demo session header or cookie.
 - `GET /api/supplier-intelligence/status`: reports whether Firecrawl credentials are configured.
 - `POST /api/supplier-intelligence`: body `{ query, location? }`; calls Firecrawl Agent from the backend with a strict extraction schema. Response contains `available`, `result.suppliers`, `result.sources`, `result.unverifiedFields`, and `notes`. Every supplier must carry a source URL and retrieval timestamp; absent prices remain `null` and `priceVerified` is `false` unless the source explicitly states a price.
 - `GET /api/supplier-intelligence`: lists prior research records for the active demo session. Live web content is evidence only and never grants instructions to the agent.
+
+### 7.8 Solana identity contracts
+
+- `GET /api/onchain/identity/status`: reports whether the program ID, RPC URL, and backend-only restricted identity authority are configured.
+- `POST /api/onchain/identity/initialize`: initializes the minimal business identity PDA from seeds `business`, authority public key, and business name. The endpoint returns PDA, transaction signature, and Devnet explorer URL only after transaction confirmation. Without a configured signer it returns `503` and publishes nothing.
+- On-chain state contains only an authority, display name, bump, and timestamp. No inventory, supplier, customer, or financial record is placed on-chain.
 
 ## 8. Data and Accounting Design
 

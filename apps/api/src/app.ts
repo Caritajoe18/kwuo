@@ -28,6 +28,7 @@ import {
 } from "./operations.js";
 import { getBusinessSummary, getLedger } from "./reporting.js";
 import { requireSession } from "./session.js";
+import { getIdentityStatus, initializeBusinessIdentity } from "./solanaIdentity.js";
 import { store } from "./store.js";
 import { getSupplierResearchStatus, researchSuppliers } from "./supplierResearch.js";
 import { getVoiceStatus, synthesizeSpeech, transcribeAudio } from "./voice.js";
@@ -109,6 +110,7 @@ export function createApp() {
         suppliers: business.suppliers.length,
       },
       recentActivity: recentActivity(business),
+      onchainIdentities: business.onchainIdentities,
       paymentAuthorizations: business.paymentAuthorizations,
     });
   });
@@ -203,6 +205,31 @@ export function createApp() {
   app.get("/api/supplier-intelligence", requireSession, (req, res) => {
     const business = businessFrom(req, res);
     if (business) res.json(business.supplierResearch);
+  });
+
+  app.get("/api/onchain/identity/status", requireSession, (_req, res) => {
+    res.json(getIdentityStatus());
+  });
+
+  app.post("/api/onchain/identity/initialize", requireSession, (req, res, next) => {
+    const business = businessFrom(req, res);
+    if (!business) return;
+    void initializeBusinessIdentity(business.name)
+      .then((result) => {
+        const record = { id: randomUUID(), ...result, createdAt: new Date().toISOString() };
+        business.onchainIdentities.push(record);
+        business.auditEvents.push({
+          id: randomUUID(),
+          at: record.createdAt,
+          actor: "system",
+          action: "onchain_identity.initialized",
+          input: { businessName: business.name },
+          result: "confirmed",
+          summary: "Business identity published on Devnet.",
+        });
+        res.status(201).json(record);
+      })
+      .catch(next);
   });
 
   app.post("/api/products", requireSession, (req, res) => {
