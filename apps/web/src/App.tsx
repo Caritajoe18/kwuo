@@ -1,6 +1,11 @@
-import { useEffect, useState } from "react";
-import type { BusinessSummary } from "@voiceledger/shared";
-import { getBusinessOverview, resetDemoSession, type BusinessOverview } from "./lib/api.js";
+import { useEffect, useState, type FormEvent } from "react";
+import type { AgentResponse, BusinessSummary } from "@voiceledger/shared";
+import {
+  getBusinessOverview,
+  resetDemoSession,
+  sendAgentMessage,
+  type BusinessOverview,
+} from "./lib/api.js";
 
 const ngnFormatter = new Intl.NumberFormat("en-NG", {
   style: "currency",
@@ -35,6 +40,9 @@ export function App() {
   const [overview, setOverview] = useState<BusinessOverview | null>(null);
   const [error, setError] = useState("");
   const [resetting, setResetting] = useState(false);
+  const [command, setCommand] = useState("");
+  const [agentResponse, setAgentResponse] = useState<AgentResponse | null>(null);
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -55,11 +63,35 @@ export function App() {
     setError("");
     try {
       setOverview(await resetDemoSession());
+      setAgentResponse(null);
+      setCommand("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not reset the demo.");
     } finally {
       setResetting(false);
     }
+  }
+
+  async function handleSend(text: string) {
+    const message = text.trim();
+    if (!message || sending) return;
+    setSending(true);
+    setError("");
+    try {
+      const reply = await sendAgentMessage(message, crypto.randomUUID());
+      setAgentResponse(reply);
+      setCommand("");
+      setOverview(await getBusinessOverview());
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not send the message.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void handleSend(command);
   }
 
   const summary = overview?.summary;
@@ -131,21 +163,58 @@ export function App() {
                 </div>
               </div>
 
+              <form onSubmit={handleSubmit} className="mt-6 rounded-2xl border border-white/10 bg-black/20 p-3">
+                <label htmlFor="agent-command" className="sr-only">
+                  Tell VoiceLedger what happened
+                </label>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <input
+                    id="agent-command"
+                    value={command}
+                    onChange={(event) => setCommand(event.target.value)}
+                    placeholder="Tell VoiceLedger what happened..."
+                    className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none placeholder:text-emerald-100/30 focus:border-teal-300/50"
+                  />
+                  <button
+                    type="submit"
+                    disabled={sending || command.trim().length === 0}
+                    className="rounded-xl bg-teal-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-teal-200 disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {sending ? "Working..." : "Send"}
+                  </button>
+                </div>
+              </form>
+
+              {agentResponse && (
+                <div className="mt-4 rounded-2xl border border-teal-300/20 bg-teal-300/[0.06] p-4">
+                  <p className="text-xs uppercase tracking-[0.16em] text-teal-200/60">VoiceLedger</p>
+                  <p className="mt-2 text-sm leading-6 text-white">{agentResponse.text}</p>
+                  {agentResponse.actions.length > 0 && (
+                    <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-emerald-100/40">
+                      {agentResponse.actions[0]?.status.replaceAll("_", " ")}
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div className="mt-6 rounded-2xl border border-white/10 bg-black/20 p-4">
                 <p className="text-xs uppercase tracking-[0.16em] text-emerald-100/45">Try saying</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {[
-                    "I sold 2 cartons of milk",
-                    "How much profit today?",
+                    "I sold 2 cartons of milk for 18000 naira",
+                    "I spent 2500 on transport",
+                    "How much profit?",
                     "What is running low?",
-                    "Find cheaper rice",
                   ].map((prompt) => (
-                    <span
+                    <button
+                      type="button"
                       key={prompt}
-                      className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-emerald-100/70"
+                      onClick={() => void handleSend(prompt)}
+                      disabled={sending}
+                      className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-emerald-100/70 transition hover:border-teal-300/40 hover:text-white disabled:opacity-40"
                     >
                       “{prompt}”
-                    </span>
+                    </button>
                   ))}
                 </div>
               </div>

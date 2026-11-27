@@ -1,6 +1,6 @@
 # VoiceLedger Implementation Plan
 
-Status: Phase 2 implemented
+Status: Phase 3 implemented
 
 Date: 2026-11-27
 Source: user-provided project brief for “AI-Powered Business Operations with Agentic Payments on Solana”
@@ -319,6 +319,8 @@ Output:
 ```
 
 No action may be reported as confirmed until the database transaction or payment verification succeeds.
+
+The optional `idempotencyKey` makes repeated deliveries safe: the first executed response is cached per demo session and replayed unchanged. Missing required fields return `clarification_required` with no mutation. Unknown products, customers, invoices, and other specific records return `not_found` rather than a guessed substitute. The tool runner uses typed, Zod-validated inputs and can only call business operations services; it never receives database credentials, private keys, or policy-change authority.
 
 ### 7.3 `POST /api/paid/supplier-intelligence`
 

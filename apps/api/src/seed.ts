@@ -145,5 +145,6 @@ export function createSeedBusiness(): BusinessData {
     ],
     auditEvents: [],
     paymentAuthorizations: [],
+    idempotencyRecords: [],
   };
 }

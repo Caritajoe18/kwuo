@@ -1,4 +1,4 @@
-import type { BusinessSummary, DemoSession } from "@voiceledger/shared";
+import type { AgentResponse, BusinessSummary, DemoSession } from "@voiceledger/shared";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 const SESSION_KEY = "voiceLedgerSession";
@@ -70,6 +70,17 @@ async function request(path: string, init: RequestInit = {}, retry = true): Prom
 export async function getBusinessOverview(): Promise<BusinessOverview> {
   const response = await request("/api/demo/business");
   return (await response.json()) as BusinessOverview;
+}
+
+export async function sendAgentMessage(
+  message: string,
+  idempotencyKey?: string,
+): Promise<AgentResponse> {
+  const response = await request("/api/agent/message", {
+    method: "POST",
+    body: JSON.stringify({ message, ...(idempotencyKey ? { idempotencyKey } : {}) }),
+  });
+  return (await response.json()) as AgentResponse;
 }
 
 export async function resetDemoSession(): Promise<BusinessOverview> {

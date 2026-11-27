@@ -112,6 +112,12 @@ export interface PaymentAuthorization {
   status: "not_required" | "policy_rejected" | "awaiting_payment" | "verified" | "failed";
 }
 
+export interface IdempotencyRecord {
+  key: string;
+  response: unknown;
+  createdAt: string;
+}
+
 export interface BusinessData {
   id: string;
   name: string;
@@ -129,4 +135,5 @@ export interface BusinessData {
   journalEntries: JournalEntry[];
   auditEvents: AuditEvent[];
   paymentAuthorizations: PaymentAuthorization[];
+  idempotencyRecords: IdempotencyRecord[];
 }

@@ -2,6 +2,7 @@ import cors from "cors";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { ZodError } from "zod";
 import {
+  AgentMessageSchema,
   CreateCustomerInputSchema,
   CreateInvoiceInputSchema,
   CreateProductInputSchema,
@@ -11,6 +12,7 @@ import {
   RecordInvoicePaymentInputSchema,
   RecordSaleInputSchema,
 } from "@voiceledger/shared";
+import { handleAgentMessage } from "./agent.js";
 import { ServiceError } from "./errors.js";
 import {
   createCustomer,
@@ -116,6 +118,13 @@ export function createApp() {
       success: true,
       summary: getBusinessSummary(reset.business),
     });
+  });
+
+  app.post("/api/agent/message", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (!business) return;
+    const input = AgentMessageSchema.parse(req.body);
+    res.json(handleAgentMessage(business, input));
   });
 
   app.post("/api/products", requireSession, (req, res) => {
