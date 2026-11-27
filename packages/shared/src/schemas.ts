@@ -56,17 +56,54 @@ export const AgentResponseSchema = z.object({
     .optional(),
 });
 
-export const RecordSaleInputSchema = z.object({
-  productId: z.string().optional(),
-  productName: z.string().optional(),
-  quantity: z.string().regex(/^\d+(\.\d{1,3})?$/),
-  amount: MoneySchema.optional(),
-});
+export const CountSchema = z.string().regex(/^\d+(\.\d{1,3})?$/);
+
+export const RecordSaleInputSchema = z
+  .object({
+    productId: z.string().optional(),
+    productName: z.string().optional(),
+    quantity: CountSchema,
+    amount: MoneySchema.optional(),
+  })
+  .refine((value) => Boolean(value.productId || value.productName), {
+    message: "Provide productId or productName",
+  });
 
 export const RecordExpenseInputSchema = z.object({
   description: z.string().min(1),
   amount: MoneySchema,
   category: z.string().default("general"),
+});
+
+export const CreateProductInputSchema = z.object({
+  name: z.string().min(1),
+  purchasePrice: MoneySchema,
+  sellingPrice: MoneySchema,
+  stock: CountSchema,
+  lowStockThreshold: CountSchema.default("10"),
+});
+
+export const CreateCustomerInputSchema = z.object({
+  name: z.string().min(1),
+  phone: z.string().max(50).optional().nullable(),
+  email: z.string().email().optional().nullable(),
+});
+
+export const CreateSupplierInputSchema = z.object({
+  name: z.string().min(1),
+  location: z.string().max(120).optional().nullable(),
+  contact: z.string().max(120).optional().nullable(),
+});
+
+export const CreateInvoiceInputSchema = z.object({
+  customerId: z.string().optional().nullable(),
+  customerName: z.string().optional().nullable(),
+  amount: MoneySchema,
+  description: z.string().min(1),
+});
+
+export const RecordInvoicePaymentInputSchema = z.object({
+  amount: MoneySchema,
 });
 
 export const SupplierSchema = z.object({
@@ -94,5 +131,10 @@ export type AgentAction = z.infer<typeof AgentActionSchema>;
 export type AgentResponse = z.infer<typeof AgentResponseSchema>;
 export type RecordSaleInput = z.infer<typeof RecordSaleInputSchema>;
 export type RecordExpenseInput = z.infer<typeof RecordExpenseInputSchema>;
+export type CreateProductInput = z.infer<typeof CreateProductInputSchema>;
+export type CreateCustomerInput = z.infer<typeof CreateCustomerInputSchema>;
+export type CreateSupplierInput = z.infer<typeof CreateSupplierInputSchema>;
+export type CreateInvoiceInput = z.infer<typeof CreateInvoiceInputSchema>;
+export type RecordInvoicePaymentInput = z.infer<typeof RecordInvoicePaymentInputSchema>;
 export type Supplier = z.infer<typeof SupplierSchema>;
 export type SupplierResearch = z.infer<typeof SupplierResearchSchema>;

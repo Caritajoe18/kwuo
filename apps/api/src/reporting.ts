@@ -63,3 +63,27 @@ export function getLowStockProducts(business: BusinessData) {
     new Decimal(product.stock).lessThan(new Decimal(product.lowStockThreshold)),
   );
 }
+
+export interface AccountBalance {
+  id: string;
+  name: string;
+  type: BusinessData["accounts"][number]["type"];
+  balance: string;
+}
+
+export function getLedger(business: BusinessData) {
+  const balances: AccountBalance[] = business.accounts.map((account) => ({
+    id: account.id,
+    name: account.name,
+    type: account.type,
+    balance: toMoney(accountBalance(business, account.id)),
+  }));
+
+  const balanced = business.journalEntries.every((entry) => {
+    const debits = entry.lines.reduce((total, line) => total.plus(new Decimal(line.debit)), new Decimal(0));
+    const credits = entry.lines.reduce((total, line) => total.plus(new Decimal(line.credit)), new Decimal(0));
+    return debits.equals(credits);
+  });
+
+  return { entries: business.journalEntries, balances, balanced };
+}

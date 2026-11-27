@@ -17,7 +17,7 @@ export interface JournalEntry {
   id: string;
   date: string;
   description: string;
-  sourceType: "opening" | "sale" | "expense" | "invoice" | "adjustment";
+  sourceType: "opening" | "sale" | "expense" | "invoice" | "payment" | "adjustment";
   sourceId?: string;
   lines: JournalLine[];
 }

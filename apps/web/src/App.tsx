@@ -126,7 +126,7 @@ export function App() {
                   <span className="absolute h-24 w-24 animate-ping rounded-full bg-teal-300/10" />
                   <span className="absolute h-16 w-16 rounded-full border border-teal-300/30" />
                   <span className="grid h-12 w-12 place-items-center rounded-full bg-teal-300 text-xl font-bold text-slate-950">
-                    🎙
+                    V
                   </span>
                 </div>
               </div>
@@ -222,6 +222,30 @@ export function App() {
                   {lowStock.length} items are below their usual level. Ask “what is running low?” to review them.
                 </p>
               )}
+            </div>
+
+            <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.16em] text-emerald-100/45">Business records</p>
+                  <h3 className="mt-2 text-lg font-semibold text-white">Recent activity</h3>
+                </div>
+                <span className="text-xs text-emerald-100/45">Ledger-linked</span>
+              </div>
+              <div className="mt-4 space-y-2">
+                {overview.recentActivity.map((item) => (
+                  <div
+                    key={`${item.type}-${item.id}`}
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-white/5 bg-black/15 px-4 py-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-white">{item.label}</p>
+                      <p className="text-[11px] uppercase tracking-[0.14em] text-emerald-100/35">{item.type}</p>
+                    </div>
+                    <p className="shrink-0 text-sm text-emerald-100/70">{formatNgn(item.amount)}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
         </div>

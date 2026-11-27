@@ -1,6 +1,6 @@
 # VoiceLedger Implementation Plan
 
-Status: Phase 0/1 implemented
+Status: Phase 2 implemented
 
 Date: 2026-11-27
 Source: user-provided project brief for “AI-Powered Business Operations with Agentic Payments on Solana”
@@ -348,6 +348,20 @@ Paid response: HTTP `200` with:
 ### 7.4 `GET /api/payments/:id`
 
 Returns the internal payment authorization record, policy decision, facilitator verification state, settlement state, service fulfillment state, and transaction signature.
+
+### 7.5 Business operation contracts
+
+All routes require the demo session header or cookie.
+
+- `POST /api/products`: create a product with decimal purchase price, selling price, stock, and low-stock threshold.
+- `GET /api/products`: list products in the active demo business.
+- `POST /api/sales`: body `{ productId | productName, quantity, amount? }`; atomically decrements stock, records an inventory movement, posts balanced cash/revenue and COGS/inventory journal entries, and appends an audit event. A missing product, non-positive quantity, or insufficient stock returns `4xx` and changes nothing.
+- `POST /api/expenses`: body `{ description, amount, category }`; atomically posts operating-expense/cash journal lines and appends an audit event.
+- `POST /api/customers` and `POST /api/suppliers`: create scoped business contacts.
+- `POST /api/invoices`: body `{ customerId?, customerName?, amount, description }`; posts accounts-receivable/revenue journal lines.
+- `POST /api/invoices/:id/payment`: body `{ amount }`; posts cash/accounts-receivable journal lines and updates invoice status to `partially_paid` or `paid`.
+- `GET /api/sales`, `GET /api/expenses`, `GET /api/inventory`, `GET /api/customers`, `GET /api/suppliers`, `GET /api/invoices`: list scoped records.
+- `GET /api/ledger`: returns journal entries and computed account balances; every returned entry must have equal debits and credits.
 
 ## 8. Data and Accounting Design
 

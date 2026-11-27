@@ -1,10 +1,67 @@
 import cors from "cors";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { ZodError } from "zod";
-import { DemoSessionSchema } from "@voiceledger/shared";
-import { getBusinessSummary } from "./reporting.js";
+import {
+  CreateCustomerInputSchema,
+  CreateInvoiceInputSchema,
+  CreateProductInputSchema,
+  CreateSupplierInputSchema,
+  DemoSessionSchema,
+  RecordExpenseInputSchema,
+  RecordInvoicePaymentInputSchema,
+  RecordSaleInputSchema,
+} from "@voiceledger/shared";
+import { ServiceError } from "./errors.js";
+import {
+  createCustomer,
+  createInvoice,
+  createProduct,
+  createSupplier,
+  recordExpense,
+  recordInvoicePayment,
+  recordSale,
+} from "./operations.js";
+import { getBusinessSummary, getLedger } from "./reporting.js";
 import { requireSession } from "./session.js";
 import { store } from "./store.js";
+
+function businessFrom(req: Request, res: Response) {
+  const session = req.demoSession;
+  if (!session) {
+    res.status(401).json({ error: "DEMO_SESSION_REQUIRED" });
+    return undefined;
+  }
+  return session.business;
+}
+
+function recentActivity(business: ReturnType<typeof businessFrom>) {
+  if (!business) return [];
+  return [
+    ...business.sales.map((item) => ({
+      id: item.id,
+      type: "sale",
+      label: `${item.quantity} ${item.productName}`,
+      amount: item.amount,
+      at: item.createdAt,
+    })),
+    ...business.expenses.map((item) => ({
+      id: item.id,
+      type: "expense",
+      label: item.description,
+      amount: item.amount,
+      at: item.createdAt,
+    })),
+    ...business.invoices.map((item) => ({
+      id: item.id,
+      type: "invoice",
+      label: `Invoice to ${item.customerName ?? "customer"}`,
+      amount: item.amount,
+      at: item.createdAt,
+    })),
+  ]
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, 8);
+}
 
 export function createApp() {
   const app = express();
@@ -32,19 +89,20 @@ export function createApp() {
   });
 
   app.get("/api/demo/business", requireSession, (req, res) => {
-    const session = req.demoSession;
-    if (!session) return res.status(401).json({ error: "DEMO_SESSION_REQUIRED" });
+    const business = businessFrom(req, res);
+    if (!business) return;
 
     res.json({
-      summary: getBusinessSummary(session.business),
+      summary: getBusinessSummary(business),
       counts: {
-        sales: session.business.sales.length,
-        expenses: session.business.expenses.length,
-        invoices: session.business.invoices.length,
-        customers: session.business.customers.length,
-        suppliers: session.business.suppliers.length,
+        sales: business.sales.length,
+        expenses: business.expenses.length,
+        invoices: business.invoices.length,
+        customers: business.customers.length,
+        suppliers: business.suppliers.length,
       },
-      paymentAuthorizations: session.business.paymentAuthorizations,
+      recentActivity: recentActivity(business),
+      paymentAuthorizations: business.paymentAuthorizations,
     });
   });
 
@@ -60,9 +118,96 @@ export function createApp() {
     });
   });
 
+  app.post("/api/products", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (!business) return;
+    const input = CreateProductInputSchema.parse(req.body);
+    res.status(201).json(createProduct(business, input));
+  });
+  app.get("/api/products", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (business) res.json(business.products);
+  });
+
+  app.post("/api/sales", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (!business) return;
+    const input = RecordSaleInputSchema.parse(req.body);
+    res.status(201).json(recordSale(business, input));
+  });
+  app.get("/api/sales", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (business) res.json(business.sales);
+  });
+
+  app.post("/api/expenses", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (!business) return;
+    const input = RecordExpenseInputSchema.parse(req.body);
+    res.status(201).json(recordExpense(business, input));
+  });
+  app.get("/api/expenses", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (business) res.json(business.expenses);
+  });
+  app.get("/api/inventory", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (business) res.json(business.inventoryMovements);
+  });
+
+  app.post("/api/customers", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (!business) return;
+    const input = CreateCustomerInputSchema.parse(req.body);
+    res.status(201).json(createCustomer(business, input));
+  });
+  app.get("/api/customers", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (business) res.json(business.customers);
+  });
+
+  app.post("/api/suppliers", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (!business) return;
+    const input = CreateSupplierInputSchema.parse(req.body);
+    res.status(201).json(createSupplier(business, input));
+  });
+  app.get("/api/suppliers", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (business) res.json(business.suppliers);
+  });
+
+  app.post("/api/invoices", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (!business) return;
+    const input = CreateInvoiceInputSchema.parse(req.body);
+    res.status(201).json(createInvoice(business, input));
+  });
+  app.post("/api/invoices/:id/payment", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (!business) return;
+    const invoiceId = req.params.id;
+    if (!invoiceId) throw new ServiceError("INVOICE_ID_REQUIRED", 400, "Invoice ID is required.");
+    const input = RecordInvoicePaymentInputSchema.parse(req.body);
+    res.json(recordInvoicePayment(business, invoiceId, input));
+  });
+  app.get("/api/invoices", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (business) res.json(business.invoices);
+  });
+
+  app.get("/api/ledger", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (business) res.json(getLedger(business));
+  });
+
   app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (error instanceof ZodError) {
       res.status(400).json({ error: "VALIDATION_ERROR", details: error.issues });
+      return;
+    }
+    if (error instanceof ServiceError) {
+      res.status(error.status).json({ error: error.code, message: error.message });
       return;
     }
     console.error(error);

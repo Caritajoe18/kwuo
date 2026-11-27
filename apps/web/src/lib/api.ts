@@ -12,6 +12,13 @@ export interface BusinessOverview {
     customers: number;
     suppliers: number;
   };
+  recentActivity: Array<{
+    id: string;
+    type: string;
+    label: string;
+    amount: string;
+    at: string;
+  }>;
   paymentAuthorizations: unknown[];
 }
 

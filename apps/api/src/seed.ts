@@ -120,6 +120,28 @@ export function createSeedBusiness(): BusinessData {
           { accountId: "cash", debit: "0.00", credit: "2000.00" },
         ],
       },
+      {
+        id: "seed-je-invoice-1",
+        date: now,
+        description: "Invoice to Chidi",
+        sourceType: "invoice",
+        sourceId: "seed-invoice-1",
+        lines: [
+          { accountId: "accounts-receivable", debit: "45000.00", credit: "0.00" },
+          { accountId: "sales-revenue", debit: "0.00", credit: "45000.00" },
+        ],
+      },
+      {
+        id: "seed-je-invoice-payment-1",
+        date: now,
+        description: "Part payment from Chidi",
+        sourceType: "payment",
+        sourceId: "seed-invoice-1",
+        lines: [
+          { accountId: "cash", debit: "20000.00", credit: "0.00" },
+          { accountId: "accounts-receivable", debit: "0.00", credit: "20000.00" },
+        ],
+      },
     ],
     auditEvents: [],
     paymentAuthorizations: [],

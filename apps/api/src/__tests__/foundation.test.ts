@@ -27,9 +27,9 @@ describe("foundation demo sessions", () => {
       .expect(200);
 
     expect(response.body.summary.name).toBe("Ada's Mini Mart");
-    expect(response.body.summary.revenue).toBe("197000.00");
-    expect(response.body.summary.netProfit).toBe("20500.00");
-    expect(response.body.summary.cashBalance).toBe("441500.00");
+    expect(response.body.summary.revenue).toBe("242000.00");
+    expect(response.body.summary.netProfit).toBe("65500.00");
+    expect(response.body.summary.cashBalance).toBe("461500.00");
   });
 
   it("requires a session for business data", async () => {
