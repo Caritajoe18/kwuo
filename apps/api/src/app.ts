@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import cors from "cors";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { ZodError } from "zod";
@@ -11,6 +12,7 @@ import {
   RecordExpenseInputSchema,
   RecordInvoicePaymentInputSchema,
   RecordSaleInputSchema,
+  SupplierResearchInputSchema,
   VoiceSpeakInputSchema,
 } from "@voiceledger/shared";
 import { handleAgentMessage } from "./agent.js";
@@ -27,6 +29,7 @@ import {
 import { getBusinessSummary, getLedger } from "./reporting.js";
 import { requireSession } from "./session.js";
 import { store } from "./store.js";
+import { getSupplierResearchStatus, researchSuppliers } from "./supplierResearch.js";
 import { getVoiceStatus, synthesizeSpeech, transcribeAudio } from "./voice.js";
 
 function businessFrom(req: Request, res: Response) {
@@ -122,11 +125,13 @@ export function createApp() {
     });
   });
 
-  app.post("/api/agent/message", requireSession, (req, res) => {
+  app.post("/api/agent/message", requireSession, (req, res, next) => {
     const business = businessFrom(req, res);
     if (!business) return;
     const input = AgentMessageSchema.parse(req.body);
-    res.json(handleAgentMessage(business, input));
+    void handleAgentMessage(business, input)
+      .then((response) => res.json(response))
+      .catch(next);
   });
 
   app.get("/api/voice/status", requireSession, (_req, res) => {
@@ -157,6 +162,47 @@ export function createApp() {
     void synthesizeSpeech(input.text)
       .then((audio) => res.json({ audio }))
       .catch(next);
+  });
+
+  app.get("/api/supplier-intelligence/status", requireSession, (_req, res) => {
+    res.json(getSupplierResearchStatus());
+  });
+
+  app.post("/api/supplier-intelligence", requireSession, (req, res, next) => {
+    const business = businessFrom(req, res);
+    if (!business) return;
+    const input = SupplierResearchInputSchema.parse(req.body);
+    void researchSuppliers(input)
+      .then((outcome) => {
+        const record = {
+          id: randomUUID(),
+          query: input.query,
+          location: input.location ?? null,
+          result: outcome.result,
+          available: outcome.available,
+          notes: outcome.notes,
+          createdAt: new Date().toISOString(),
+        };
+        business.supplierResearch.push(record);
+        business.auditEvents.push({
+          id: randomUUID(),
+          at: record.createdAt,
+          actor: "agent",
+          action: "supplier.research",
+          input,
+          result: outcome.available ? "confirmed" : "rejected",
+          summary: outcome.available
+            ? `Supplier research completed for ${input.query}.`
+            : "Supplier research unavailable; no data invented.",
+        });
+        res.json({ ...outcome, record });
+      })
+      .catch(next);
+  });
+
+  app.get("/api/supplier-intelligence", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (business) res.json(business.supplierResearch);
   });
 
   app.post("/api/products", requireSession, (req, res) => {

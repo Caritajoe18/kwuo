@@ -127,6 +127,17 @@ export const SupplierResearchSchema = z.object({
   notes: z.array(z.string()),
 });
 
+export const SupplierResearchInputSchema = z.object({
+  query: z.string().min(2).max(200),
+  location: z.string().regex(/^[A-Z]{2}$/).optional(),
+});
+
+export const SupplierResearchResultSchema = z.object({
+  suppliers: z.array(SupplierSchema),
+  sources: z.array(z.string().url()),
+  unverifiedFields: z.array(z.string()),
+});
+
 export type DemoSession = z.infer<typeof DemoSessionSchema>;
 export type Product = z.infer<typeof ProductSchema>;
 export type BusinessSummary = z.infer<typeof BusinessSummarySchema>;
@@ -143,3 +154,5 @@ export type RecordInvoicePaymentInput = z.infer<typeof RecordInvoicePaymentInput
 export type VoiceSpeakInput = z.infer<typeof VoiceSpeakInputSchema>;
 export type Supplier = z.infer<typeof SupplierSchema>;
 export type SupplierResearch = z.infer<typeof SupplierResearchSchema>;
+export type SupplierResearchInput = z.infer<typeof SupplierResearchInputSchema>;
+export type SupplierResearchResult = z.infer<typeof SupplierResearchResultSchema>;

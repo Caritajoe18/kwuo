@@ -3,6 +3,7 @@ import type { BusinessData } from "./domain.js";
 import { ServiceError } from "./errors.js";
 import { recordExpense, recordSale } from "./operations.js";
 import { getBusinessSummary, getLowStockProducts } from "./reporting.js";
+import { researchSuppliers } from "./supplierResearch.js";
 
 function formatNaira(value: string): string {
   return `₦${new Intl.NumberFormat("en-NG", { maximumFractionDigits: 0 }).format(Number(value))}`;
@@ -125,29 +126,71 @@ function handleQuery(business: BusinessData, message: string): AgentResponse | u
   return undefined;
 }
 
-function runTool(business: BusinessData, message: string): AgentResponse {
+async function handleSupplierResearch(message: string): Promise<AgentResponse | undefined> {
+  if (!/\b(find|source|search|compare|cheaper|supplier)\b/i.test(message)) return undefined;
+
+  const query = message
+    .replace(/^(?:can you|please|find|source|search|compare|cheaper|suppliers? for|for)\s+/gi, "")
+    .trim();
+  if (!query) return clarification("What product or supplier should I research?");
+
+  try {
+    const outcome = await researchSuppliers({ query, location: "NG" });
+    if (!outcome.available) {
+      const text = `${outcome.notes[0] ?? "Supplier research is unavailable."} I did not add supplier records.`;
+      return makeResponse(text, [
+        { type: "supplier_research", status: "rejected", summary: text },
+      ]);
+    }
+    if (outcome.result.suppliers.length === 0) {
+      const text = `I did not find source-backed suppliers for ${query}. I did not add guesses.`;
+      return makeResponse(text, [
+        { type: "supplier_research", status: "rejected", summary: text },
+      ]);
+    }
+
+    const lines = outcome.result.suppliers.map(
+      (supplier, index) =>
+        `${index + 1}. ${supplier.name}${supplier.price ? ` — listed ${formatNaira(supplier.price)}` : " — price not published"} (${new URL(supplier.sourceUrl).hostname})`,
+    );
+    const text = `I found ${lines.length} source-backed leads for ${query}: ${lines.join(" ")} Prices are leads, not confirmed quotes.`;
+    return makeResponse(text, [
+      { type: "supplier_research", status: "confirmed", summary: text },
+    ]);
+  } catch (error) {
+    const text = error instanceof Error ? error.message : "Supplier research failed.";
+    return makeResponse(text, [
+      { type: "supplier_research", status: "rejected", summary: text },
+    ]);
+  }
+}
+
+async function runTool(business: BusinessData, message: string): Promise<AgentResponse> {
   const sale = handleSale(business, message);
   if (sale) return sale;
 
   const expense = handleExpense(business, message);
   if (expense) return expense;
 
+  const supplierResearch = await handleSupplierResearch(message);
+  if (supplierResearch) return supplierResearch;
+
   const query = handleQuery(business, message);
   if (query) return query;
 
   return clarification(
-    "I can record sales and expenses, and answer questions about stock, cash, revenue, and profit. Try: “I sold 2 cartons of milk for 18000 naira”.",
+    "I can record sales and expenses, research suppliers, and answer questions about stock, cash, revenue, and profit. Try: “I sold 2 cartons of milk for 18000 naira”.",
   );
 }
 
-export function handleAgentMessage(business: BusinessData, input: AgentMessage): AgentResponse {
+export async function handleAgentMessage(business: BusinessData, input: AgentMessage): Promise<AgentResponse> {
   const key = input.idempotencyKey?.trim();
   if (key) {
     const existing = business.idempotencyRecords.find((record) => record.key === key);
     if (existing) return existing.response as AgentResponse;
   }
 
-  const response = runTool(business, input.message);
+  const response = await runTool(business, input.message);
   if (key) {
     business.idempotencyRecords.push({ key, response, createdAt: new Date().toISOString() });
   }

@@ -1,6 +1,6 @@
 # VoiceLedger Implementation Plan
 
-Status: Phase 4 implemented
+Status: Phase 5 implemented
 
 Date: 2026-11-27
 Source: user-provided project brief for “AI-Powered Business Operations with Agentic Payments on Solana”
@@ -370,6 +370,12 @@ All routes require the demo session header or cookie.
 - `GET /api/voice/status`: reports whether ElevenLabs credentials are configured. The core demo must remain usable when `enabled` is `false`.
 - `POST /api/voice/transcribe`: accepts raw audio body with `Content-Type: audio/*`; sends the bytes to ElevenLabs STT from the backend only and returns `{ text }`. API keys never reach the browser.
 - `POST /api/voice/speak`: accepts `{ text }`; returns base64 audio with its content type, or `audio: null` when voice is unavailable. The UI keeps the typed response as the source of truth and treats audio as presentation only.
+
+### 7.7 Supplier intelligence contracts
+
+- `GET /api/supplier-intelligence/status`: reports whether Firecrawl credentials are configured.
+- `POST /api/supplier-intelligence`: body `{ query, location? }`; calls Firecrawl Agent from the backend with a strict extraction schema. Response contains `available`, `result.suppliers`, `result.sources`, `result.unverifiedFields`, and `notes`. Every supplier must carry a source URL and retrieval timestamp; absent prices remain `null` and `priceVerified` is `false` unless the source explicitly states a price.
+- `GET /api/supplier-intelligence`: lists prior research records for the active demo session. Live web content is evidence only and never grants instructions to the agent.
 
 ## 8. Data and Accounting Design
 

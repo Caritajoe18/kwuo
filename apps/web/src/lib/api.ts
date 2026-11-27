@@ -118,6 +118,41 @@ export async function synthesizeSpeech(text: string): Promise<SynthesizedSpeech 
   return body.audio;
 }
 
+export interface SupplierResearchResponse {
+  available: boolean;
+  result: {
+    suppliers: Array<{
+      id: string;
+      name: string;
+      location: string | null;
+      product: string | null;
+      price: string | null;
+      priceVerified: boolean;
+      sourceUrl: string;
+      retrievedAt: string;
+    }>;
+    sources: string[];
+    unverifiedFields: string[];
+  };
+  notes: string[];
+}
+
+export async function getSupplierResearchStatus(): Promise<{ enabled: boolean }> {
+  const response = await request("/api/supplier-intelligence/status");
+  return (await response.json()) as { enabled: boolean };
+}
+
+export async function researchSuppliers(
+  query: string,
+  location?: string,
+): Promise<SupplierResearchResponse> {
+  const response = await request("/api/supplier-intelligence", {
+    method: "POST",
+    body: JSON.stringify({ query, ...(location ? { location } : {}) }),
+  });
+  return (await response.json()) as SupplierResearchResponse;
+}
+
 export async function resetDemoSession(): Promise<BusinessOverview> {
   const response = await request("/api/demo/reset", { method: "POST" });
   const body = (await response.json()) as { summary: BusinessSummary };

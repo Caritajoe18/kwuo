@@ -1,3 +1,5 @@
+import type { SupplierResearchResult } from "@voiceledger/shared";
+
 export type AccountType = "asset" | "liability" | "equity" | "revenue" | "expense" | "cogs";
 
 export interface Account {
@@ -77,6 +79,16 @@ export interface SupplierRecord {
   createdAt: string;
 }
 
+export interface SupplierResearchRecord {
+  id: string;
+  query: string;
+  location: string | null;
+  result: SupplierResearchResult;
+  available: boolean;
+  notes: string[];
+  createdAt: string;
+}
+
 export interface Invoice {
   id: string;
   customerId: string | null;
@@ -131,6 +143,7 @@ export interface BusinessData {
   expenses: Expense[];
   customers: Customer[];
   suppliers: SupplierRecord[];
+  supplierResearch: SupplierResearchRecord[];
   invoices: Invoice[];
   journalEntries: JournalEntry[];
   auditEvents: AuditEvent[];

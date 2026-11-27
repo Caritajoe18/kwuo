@@ -48,6 +48,7 @@ export function createSeedBusiness(): BusinessData {
       { id: "supplier-1", name: "Lagos Packaging Co.", location: "Lagos", contact: null, createdAt: now },
       { id: "supplier-2", name: "Mainland Wholesale", location: "Lagos", contact: null, createdAt: now },
     ],
+    supplierResearch: [],
     invoices: [
       {
         id: "seed-invoice-1",

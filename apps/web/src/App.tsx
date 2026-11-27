@@ -314,6 +314,7 @@ export function App() {
                     "I spent 2500 on transport",
                     "How much profit?",
                     "What is running low?",
+                    "Find cheaper rice",
                   ].map((prompt) => (
                     <button
                       type="button"
