@@ -1,0 +1,132 @@
+export type AccountType = "asset" | "liability" | "equity" | "revenue" | "expense" | "cogs";
+
+export interface Account {
+  id: string;
+  name: string;
+  type: AccountType;
+  code: string;
+}
+
+export interface JournalLine {
+  accountId: string;
+  debit: string;
+  credit: string;
+}
+
+export interface JournalEntry {
+  id: string;
+  date: string;
+  description: string;
+  sourceType: "opening" | "sale" | "expense" | "invoice" | "adjustment";
+  sourceId?: string;
+  lines: JournalLine[];
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  purchasePrice: string;
+  sellingPrice: string;
+  stock: string;
+  lowStockThreshold: string;
+}
+
+export interface InventoryMovement {
+  id: string;
+  productId: string;
+  productName: string;
+  type: "purchase" | "sale" | "return" | "damage" | "adjustment";
+  quantity: string;
+  unitCost: string | null;
+  reference: string | null;
+  createdAt: string;
+}
+
+export interface Sale {
+  id: string;
+  productId: string;
+  productName: string;
+  quantity: string;
+  unitPrice: string;
+  amount: string;
+  costOfGoodsSold: string;
+  createdAt: string;
+}
+
+export interface Expense {
+  id: string;
+  description: string;
+  amount: string;
+  category: string;
+  createdAt: string;
+}
+
+export interface Customer {
+  id: string;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  createdAt: string;
+}
+
+export interface SupplierRecord {
+  id: string;
+  name: string;
+  location: string | null;
+  contact: string | null;
+  createdAt: string;
+}
+
+export interface Invoice {
+  id: string;
+  customerId: string | null;
+  customerName: string | null;
+  amount: string;
+  amountPaid: string;
+  status: "draft" | "sent" | "partially_paid" | "paid";
+  description: string;
+  createdAt: string;
+}
+
+export interface AuditEvent {
+  id: string;
+  at: string;
+  actor: "user" | "agent" | "system";
+  action: string;
+  input: unknown;
+  result: "confirmed" | "proposed" | "rejected" | "clarification_required";
+  summary: string;
+}
+
+export interface PaymentAuthorization {
+  id: string;
+  at: string;
+  service: string;
+  amountUsdc: string;
+  asset: string;
+  network: string;
+  recipient: string | null;
+  policyDecision: "approved" | "rejected";
+  reason: string;
+  transactionSignature: string | null;
+  status: "not_required" | "policy_rejected" | "awaiting_payment" | "verified" | "failed";
+}
+
+export interface BusinessData {
+  id: string;
+  name: string;
+  location: string;
+  serviceAllowanceNgn: string;
+  aiServiceSpendingEnabled: boolean;
+  accounts: Account[];
+  products: Product[];
+  inventoryMovements: InventoryMovement[];
+  sales: Sale[];
+  expenses: Expense[];
+  customers: Customer[];
+  suppliers: SupplierRecord[];
+  invoices: Invoice[];
+  journalEntries: JournalEntry[];
+  auditEvents: AuditEvent[];
+  paymentAuthorizations: PaymentAuthorization[];
+}
