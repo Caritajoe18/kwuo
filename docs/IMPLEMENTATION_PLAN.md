@@ -1,6 +1,6 @@
 # VoiceLedger Implementation Plan
 
-Status: Phase 6 implemented; Devnet deployment pending configured authority key
+Status: Phase 7 implemented; real Devnet x402 payment verified; Devnet program deployment pending
 
 Date: 2026-11-27
 Source: user-provided project brief for “AI-Powered Business Operations with Agentic Payments on Solana”
@@ -129,13 +129,15 @@ Use x402 V2, not legacy V1.
 - Devnet USDC mint: `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`.
 - Mainnet network identifier: `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`.
 - Mainnet USDC mint: `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`.
-- V2 package family: `@x402/core`, `@x402/express`, `@x402/axios`, `@x402/svm`.
+- V2 package family used by this repository: `@x402/core`, `@x402/express`, `@x402/fetch`, `@x402/svm`, `@solana/kit`.
 - Observed `@x402/svm` latest: `2.32.0`.
 - Devnet facilitator candidate: `https://x402.org/facilitator`, currently documented for Solana Devnet `exact` with fee payer `CKPKJWNdJEqa81x7CkZ14BVPiY6y16Sxs7owznqtWYp5`.
 - Mainnet/devnet candidate with broader support: PayAI `https://facilitator.payai.network`, package `@payai/facilitator`; verify live `/supported` before use.
 - CDP docs list Solana `exact` and `upto`, but live `/supported` requires API key and was not fully verified.
 
 Decision for hackathon: use the simplest currently supported Solana Devnet `exact` + devnet USDC configuration, verified against the chosen facilitator’s live `/supported` endpoint before implementation. Do not hardcode an unsupported asset, network, or fee payer.
+
+Phase 7 live verification settled transaction `3BvziaEA38WpqJC7Hu2TxMkNxEneJSV5wh8yg6F9aDhDbejccMhazTpF1UfFCbanSmVr6h9a6DukymcaSK2oKXiy` on Solana Devnet; `getSignatureStatuses` reported `finalized` with no error.
 
 Primary references:
 

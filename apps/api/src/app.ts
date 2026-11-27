@@ -9,6 +9,7 @@ import {
   CreateProductInputSchema,
   CreateSupplierInputSchema,
   DemoSessionSchema,
+  PaidSupplierIntelligenceInputSchema,
   RecordExpenseInputSchema,
   RecordInvoicePaymentInputSchema,
   RecordSaleInputSchema,
@@ -17,6 +18,12 @@ import {
 } from "@voiceledger/shared";
 import { handleAgentMessage } from "./agent.js";
 import { ServiceError } from "./errors.js";
+import {
+  findPaymentAuthorization,
+  markPaymentFailed,
+  markPaymentFulfilled,
+  paymentReceiptFrom,
+} from "./paymentPolicy.js";
 import {
   createCustomer,
   createInvoice,
@@ -32,6 +39,13 @@ import { getIdentityStatus, initializeBusinessIdentity } from "./solanaIdentity.
 import { store } from "./store.js";
 import { getSupplierResearchStatus, researchSuppliers } from "./supplierResearch.js";
 import { getVoiceStatus, synthesizeSpeech, transcribeAudio } from "./voice.js";
+import { createX402PaidResourceClient, type PaidResourceClient } from "./x402Client.js";
+import {
+  createPaidResourceMiddleware,
+  type PaidResourceMiddlewareOptions,
+} from "./x402Server.js";
+import type { FacilitatorClient } from "@x402/core/server";
+import { PAID_SUPPLIER_INTEL_ROUTE } from "./x402Config.js";
 
 function businessFrom(req: Request, res: Response) {
   const session = req.demoSession;
@@ -71,8 +85,15 @@ function recentActivity(business: ReturnType<typeof businessFrom>) {
     .slice(0, 8);
 }
 
-export function createApp() {
+export interface CreateAppOptions {
+  facilitatorClient?: FacilitatorClient;
+  paidResourceMiddlewareOptions?: PaidResourceMiddlewareOptions;
+  paidResourceClient?: PaidResourceClient;
+}
+
+export function createApp(options: CreateAppOptions = {}) {
   const app = express();
+  const paidResourceClient = options.paidResourceClient ?? createX402PaidResourceClient();
 
   app.use(
     cors({
@@ -131,7 +152,10 @@ export function createApp() {
     const business = businessFrom(req, res);
     if (!business) return;
     const input = AgentMessageSchema.parse(req.body);
-    void handleAgentMessage(business, input)
+    void handleAgentMessage(business, input, {
+      sessionToken: req.header("x-demo-session") ?? undefined,
+      paidResourceClient,
+    })
       .then((response) => res.json(response))
       .catch(next);
   });
@@ -230,6 +254,70 @@ export function createApp() {
         res.status(201).json(record);
       })
       .catch(next);
+  });
+
+  app.post(
+    PAID_SUPPLIER_INTEL_ROUTE,
+    requireSession,
+    createPaidResourceMiddleware(options.facilitatorClient, options.paidResourceMiddlewareOptions),
+    (req, res, next) => {
+      const business = businessFrom(req, res);
+      if (!business) return;
+      const input = PaidSupplierIntelligenceInputSchema.parse(req.body);
+      const authorization = findPaymentAuthorization(business, input.paymentAuthorizationId);
+      if (!authorization || authorization.settlementStatus !== "settled") {
+        throw new ServiceError("PAYMENT_NOT_SETTLED", 409, "Payment was not settled before fulfillment.");
+      }
+
+      void researchSuppliers(input)
+        .then((outcome) => {
+          const at = new Date().toISOString();
+          const record = {
+            id: randomUUID(),
+            query: input.query,
+            location: input.location ?? null,
+            result: outcome.result,
+            available: outcome.available,
+            notes: outcome.notes,
+            createdAt: at,
+          };
+          business.supplierResearch.push(record);
+          markPaymentFulfilled(
+            authorization,
+            outcome.available
+              ? `Fulfilled ${outcome.result.suppliers.length} source-backed supplier leads.`
+              : "Service returned no live supplier data; no data was invented.",
+          );
+          business.auditEvents.push({
+            id: randomUUID(),
+            at,
+            actor: "system",
+            action: "supplier.intelligence.fulfilled",
+            input: { query: input.query, location: input.location ?? null },
+            result: outcome.available ? "confirmed" : "rejected",
+            summary: "Paid supplier intelligence was delivered after payment settlement.",
+          });
+          res.json({ result: outcome.result, payment: paymentReceiptFrom(authorization) });
+        })
+        .catch((error: unknown) => {
+          markPaymentFailed(
+            authorization,
+            error instanceof Error ? error.message : "Paid supplier intelligence failed.",
+          );
+          next(error);
+        });
+    },
+  );
+
+  app.get("/api/payments/:id", requireSession, (req, res) => {
+    const business = businessFrom(req, res);
+    if (!business) return;
+    const authorization = findPaymentAuthorization(business, req.params.id);
+    if (!authorization) {
+      res.status(404).json({ error: "PAYMENT_NOT_FOUND" });
+      return;
+    }
+    res.json(authorization);
   });
 
   app.post("/api/products", requireSession, (req, res) => {

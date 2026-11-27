@@ -132,10 +132,28 @@ export const SupplierResearchInputSchema = z.object({
   location: z.string().regex(/^[A-Z]{2}$/).optional(),
 });
 
+export const PaidSupplierIntelligenceInputSchema = SupplierResearchInputSchema.extend({
+  paymentAuthorizationId: z.string().min(1),
+});
+
 export const SupplierResearchResultSchema = z.object({
   suppliers: z.array(SupplierSchema),
   sources: z.array(z.string().url()),
   unverifiedFields: z.array(z.string()),
+});
+
+export const PaymentReceiptSchema = z.object({
+  status: z.literal("verified"),
+  network: z.literal("solana-devnet"),
+  asset: z.literal("USDC"),
+  amount: MoneySchema,
+  transactionSignature: z.string().min(1),
+  explorerUrl: z.string().url().optional(),
+});
+
+export const PaidSupplierIntelligenceResponseSchema = z.object({
+  result: SupplierResearchResultSchema,
+  payment: PaymentReceiptSchema,
 });
 
 export type DemoSession = z.infer<typeof DemoSessionSchema>;
@@ -156,3 +174,6 @@ export type Supplier = z.infer<typeof SupplierSchema>;
 export type SupplierResearch = z.infer<typeof SupplierResearchSchema>;
 export type SupplierResearchInput = z.infer<typeof SupplierResearchInputSchema>;
 export type SupplierResearchResult = z.infer<typeof SupplierResearchResultSchema>;
+export type PaidSupplierIntelligenceInput = z.infer<typeof PaidSupplierIntelligenceInputSchema>;
+export type PaymentReceipt = z.infer<typeof PaymentReceiptSchema>;
+export type PaidSupplierIntelligenceResponse = z.infer<typeof PaidSupplierIntelligenceResponseSchema>;
