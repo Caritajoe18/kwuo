@@ -16,6 +16,52 @@ The flow is simple. ElevenLabs speech-to-text runs securely on the backend, the 
 
 Accessibility is central: no signup, wallet, seed phrase, SOL balance, or blockchain knowledge is required, and local-language voice support is planned. “Crypto for all” means Solana stays under the hood: users can later connect a wallet or fund with familiar fiat, while Kwuo converts to SOL/USDC for x402 payments and supports broader fiat or stablecoin settlement for customers and suppliers.
 
+## Barriers Kwuo addresses
+
+You're addressing two barriers at once:
+
+1. **The business productivity barrier:** SMEs already communicate through voice notes, but most business management tools expect them to type, navigate forms and manually maintain records.
+2. **The Web3 accessibility barrier:** Blockchain payments and services have potential value for everyday businesses, but wallets, private keys, gas fees and crypto terminology create unnecessary complexity.
+
+Kwuo bridges both.
+
+## Refined product vision
+
+Kwuo is a voice-first AI business assistant that turns everyday conversations into business operations while making blockchain-powered services accessible without requiring users to understand crypto.
+
+## Product principles
+
+Kwuo should be built around three principles:
+
+1. **Speak, don't type.** Business owners should be able to record sales, expenses, check inventory and manage customers through natural speech.
+2. **AI does the work.** Kwuo understands what the user says, interprets their intent and performs the appropriate business operation.
+3. **Blockchain without the complexity.** Users can benefit from Solana-powered payments and services without managing wallets, tokens, private keys or gas fees themselves.
+
+## What this means for the product
+
+I would make one important design decision: Kwuo should understand conversational business language, not just formal commands.
+
+For example, a business owner might say:
+
+- "That woman that bought rice yesterday has paid me today."
+- "I gave Emeka two cartons on credit."
+- "The price of cooking oil has increased."
+- "Remind me that Chika still owes me money."
+
+Kwuo should interpret these statements, identify the relevant business records, ask for clarification when necessary, and execute the appropriate operations.
+
+It should also accommodate different accents and local expressions as its language capabilities develop.
+
+## Positioning
+
+**Speak. Operate. Grow.**
+
+Kwuo isn't trying to teach small business owners how to use sophisticated software or cryptocurrency. It's bringing those capabilities to the way they already communicate.
+
+And I think this is the most important distinction to preserve as you develop it:
+
+**Don't make business owners adapt to technology. Make technology adapt to business owners.**
+
 ## Product decision
 
 Kwuo is a business operations application with embedded payment infrastructure. It is not a wallet app and not a blockchain app for its own sake.
