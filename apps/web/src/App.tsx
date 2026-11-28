@@ -417,22 +417,21 @@ export function App() {
         </section>
       ) : (
         <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-          <section className="kwuo-deep-card relative overflow-hidden p-7 lg:p-8">
-            <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#A52AFF]/20 blur-3xl" />
-            <div className="relative">
-              <div className="flex items-center gap-2 kwuo-dark-label">
+          <section className="kwuo-assistant-card p-7 lg:p-8">
+            <div>
+              <div className="flex items-center gap-2 kwuo-label">
                 <span className="h-2 w-2 rounded-full bg-[#FF9100]" />
                 Business assistant
               </div>
-              <h1 className="mt-7 max-w-xl text-4xl font-semibold leading-[1.1] tracking-tight text-white sm:text-5xl">
+              <h1 className="mt-7 max-w-xl text-4xl font-semibold leading-[1.1] tracking-tight text-[#160039] sm:text-5xl">
                 Good morning, Ada.
               </h1>
-              <p className="mt-4 max-w-lg text-base leading-7 text-[#DE91FF]/80">
+              <p className="mt-4 max-w-lg text-base leading-7 text-[#6B6680]">
                 Ask in plain English, or speak. Kwuo records the work and keeps your books ready.
               </p>
 
               <div
-                className={`mt-9 flex min-h-56 flex-col items-center justify-center rounded-[28px] border border-white/10 bg-white/[0.05] p-6 transition ${
+                className={`mt-9 flex min-h-56 flex-col items-center justify-center rounded-[28px] border border-[#EDE7F7] bg-[#F7F5FC] p-6 transition ${
                   recording ? "kwuo-mic-glow" : ""
                 }`}
               >
@@ -450,15 +449,15 @@ export function App() {
                 >
                   <MicIcon />
                 </button>
-                <p className="mt-4 text-sm font-semibold text-white" aria-live="polite">
+                <p className="mt-4 text-sm font-semibold text-[#160039]" aria-live="polite">
                   {voiceStateLabel}
                 </p>
-                <p className="mt-1 text-xs text-[#DE91FF]/60">
+                <p className="mt-1 text-xs text-[#6B6680]">
                   {voiceStatus?.transcriptionEnabled ? "Voice ready · text fallback available" : "Text fallback ready"}
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="mt-5 rounded-2xl border border-white/10 bg-white/[0.05] p-3">
+              <form onSubmit={handleSubmit} className="mt-5 rounded-2xl border border-[#E6E0F2] bg-white/80 p-3">
                 <label htmlFor="agent-command" className="sr-only">
                   Tell Kwuo what happened
                 </label>
@@ -468,7 +467,7 @@ export function App() {
                     value={command}
                     onChange={(event) => setCommand(event.target.value)}
                     placeholder="Tell Kwuo what happened..."
-                    className="kwuo-input-dark min-w-0 flex-1 rounded-xl px-4 py-3 text-sm outline-none"
+                    className="kwuo-input min-w-0 flex-1 rounded-xl px-4 py-3 text-sm outline-none"
                   />
                   <button
                     type="submit"
@@ -482,18 +481,18 @@ export function App() {
               </form>
 
               {agentResponse && (
-                <div className="mt-4 rounded-2xl border border-[#DE91FF]/25 bg-[#DE91FF]/[0.08] p-4" aria-live="polite">
+                <div className="mt-4 rounded-2xl border border-[#E6E0F2] bg-white p-4" aria-live="polite">
                   {heardText && (
                     <div className="mb-3 flex justify-end">
-                      <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-white/10 px-3 py-2 text-xs leading-5 text-[#DE91FF]">
+                      <p className="max-w-[85%] rounded-2xl rounded-br-sm bg-[#F3E8FF] px-3 py-2 text-xs leading-5 text-[#5900D9]">
                         Heard: “{heardText}”
                       </p>
                     </div>
                   )}
-                  <p className="kwuo-dark-label">Kwuo</p>
-                  <p className="mt-2 text-sm leading-6 text-white">{agentResponse.text}</p>
+                  <p className="kwuo-label">Kwuo</p>
+                  <p className="mt-2 text-sm leading-6 text-[#160039]">{agentResponse.text}</p>
                   {agentResponse.actions.length > 0 && (
-                    <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#DE91FF]/60">
+                    <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5900D9]">
                       {agentResponse.actions[0]?.status.replaceAll("_", " ")}
                     </p>
                   )}
@@ -507,7 +506,7 @@ export function App() {
                         setSpeaking(true);
                         void audio.play().catch(() => setSpeaking(false));
                       }}
-                      className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#DE91FF]/40 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/10"
+                      className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#DE91FF]/60 px-3 py-1.5 text-xs font-medium text-[#5900D9] transition hover:bg-[#F7F5FC]"
                     >
                       <span className="h-2 w-2 rounded-full bg-[#FF9100]" />
                       Play voice reply
@@ -516,8 +515,8 @@ export function App() {
                 </div>
               )}
 
-              <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                <p className="kwuo-dark-label">Try saying</p>
+              <div className="mt-6 rounded-2xl border border-[#EDE7F7] bg-white/70 p-4">
+                <p className="kwuo-label">Try saying</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {[
                     "Okeke bought 5 bags of sugar",
@@ -535,7 +534,7 @@ export function App() {
                         void handleSend(prompt);
                       }}
                       disabled={sending}
-                      className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-[#DE91FF]/80 transition hover:border-[#DE91FF]/50 hover:bg-white/10 hover:text-white disabled:opacity-40"
+                      className="rounded-full border border-[#E6E0F2] bg-[#F7F5FC] px-3 py-1.5 text-xs font-medium text-[#5900D9] transition hover:border-[#A52AFF]/50 hover:bg-[#F3E8FF] hover:text-[#160039] disabled:opacity-40"
                     >
                       “{prompt}”
                     </button>
@@ -543,7 +542,7 @@ export function App() {
                 </div>
               </div>
 
-              <p className="mt-5 text-xs leading-5 text-[#DE91FF]/60">
+              <p className="mt-5 text-xs leading-5 text-[#6B6680]">
                 No signup. No technical setup. Service spending stays under your policy.
               </p>
             </div>
