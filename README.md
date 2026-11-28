@@ -1,5 +1,9 @@
 # Kwuo
 
+<p align="center">
+  <img src="apps/web/public/kwuo-logo.png" alt="Kwuo" width="360" />
+</p>
+
 Voice-first business operations for small businesses in Nigeria and across Africa, with Solana used only for policy-controlled agent-to-service payments.
 
 Live demo: https://kwuo-tjyy.onrender.com/

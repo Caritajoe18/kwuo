@@ -377,9 +377,11 @@ export function App() {
     <main className="kwuo-shell min-h-screen px-5 py-6 lg:px-10 lg:py-10">
       <header className="mx-auto mb-7 flex max-w-7xl flex-wrap items-center justify-between gap-4 rounded-3xl bg-[#160039] px-5 py-4 text-white shadow-[0_20px_45px_rgba(22,0,57,0.22)] lg:px-7">
         <div className="flex items-center gap-3">
-          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-[#5900D9] to-[#A52AFF] text-lg font-black shadow-lg shadow-[#09051B]/30">
-            K
-          </div>
+          <img
+            src="/favicon.png"
+            alt="Kwuo"
+            className="h-11 w-11 rounded-2xl bg-white/10 object-contain p-1 shadow-lg shadow-[#09051B]/30"
+          />
           <div>
             <p className="text-lg font-semibold tracking-tight text-white">Kwuo</p>
             <p className="text-sm text-[#DE91FF]/80">Speak. Operate. Grow.</p>
