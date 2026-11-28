@@ -39,7 +39,7 @@ import {
 import { getBusinessSummary, getLedger } from "./reporting.js";
 import { requireSession } from "./session.js";
 import { getIdentityStatus, initializeBusinessIdentity } from "./solanaIdentity.js";
-import { store } from "./store.js";
+import { isSupabaseConfigured, persistSession, store } from "./store.js";
 import { getSupplierResearchStatus, researchSuppliers } from "./supplierResearch.js";
 import { getVoiceStatus, synthesizeSpeech, transcribeAudio } from "./voice.js";
 import { createX402PaidResourceClient, type PaidResourceClient } from "./x402Client.js";
@@ -105,9 +105,22 @@ export function createApp(options: CreateAppOptions = {}) {
     }),
   );
   app.use(express.json({ limit: "2mb" }));
+  app.use((req, res, next) => {
+    res.on("finish", () => {
+      if (!req.demoSession) return;
+      void persistSession(req.demoSession).catch((error: unknown) => {
+        console.error("Supabase persistence failed:", error);
+      });
+    });
+    next();
+  });
 
   app.get("/api/health", (_req, res) => {
-    res.json({ status: "ok", service: "kwuo-api" });
+    res.json({
+      status: "ok",
+      service: "kwuo-api",
+      database: isSupabaseConfigured() ? "supabase" : "memory",
+    });
   });
 
   app.post("/api/demo/session", (_req, res) => {

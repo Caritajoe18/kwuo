@@ -26,6 +26,17 @@ npm test
 
 No account, wallet, seed phrase, or SOL balance is needed for the core demo.
 
+## Supabase persistence
+
+The API keeps a short in-memory session cache and persists each session and its business document to Supabase. Without Supabase variables it falls back to memory-only demo mode.
+
+1. Create a Supabase project.
+2. Run `supabase/migrations/0001_kwuo_store.sql` in the Supabase SQL Editor.
+3. Set `SUPABASE_URL` and either `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY` in `.env` or the deployment environment.
+4. Restart the API. `GET /api/health` should report `"database": "supabase"`.
+
+Use only a server-side secret key; never expose it to the web app or commit it.
+
 ## Deploy
 
 The production container serves the web app and API from one port:

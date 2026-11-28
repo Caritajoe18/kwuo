@@ -228,7 +228,9 @@ References:
 - Current web3 clients observed: `@solana/kit@8.6.0`, `@solana/web3.js@3.2.1`, `@solana/spl-token@0.4.15`.
 - Avoid Anchor 2.0 RC for hackathon unless deliberately testing prerelease APIs.
 - Pin one Solana client stack and lockfile. Do not mix Kit 7+ with `@solana/kora 0.2.x`.
-- Use Prisma `7.10.1` stable, not RC.
+- Use Prisma `7.10.1` stable, not RC, if a typed ORM is added later.
+- Current implementation uses Supabase Postgres with `@supabase/supabase-js` on the server, not Prisma.
+- Apply `supabase/migrations/0001_kwuo_store.sql`; set `SUPABASE_URL` and either `SUPABASE_SECRET_KEY` or `SUPABASE_SERVICE_ROLE_KEY`.
 - Use `Decimal` mapped to PostgreSQL `numeric`; never JavaScript `number`/Prisma `Float` for money.
 
 References:
