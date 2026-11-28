@@ -274,6 +274,13 @@ solana program deploy programs/kwuo/target/deploy/kwuo.so \
 
 The program keypair is not committed. Keep a backup outside the repository for future upgrades.
 
+## Future plans
+
+- Local-language voice support: extend speech-to-text and text-to-speech to Yoruba, Igbo, Hausa, Nigerian Pidgin, and other African languages so owners can record business events in the language they think in. The interface should handle code-switching, for example "Okeke bought 5 bags of sugar" mixed with local phrases, while keeping naira amounts, stock counts, and ledger postings exact.
+- SaaS structure beyond the MVP: move from anonymous demo sessions to real multi-tenant accounts with authentication, organizations, roles, subscriptions, and strict per-business data isolation. Each business would own its products, customers, suppliers, ledger, supplier research, spending policy, and payment receipts, with server-side authorization on every request.
+- Defined decision dashboards: add focused views for sales and revenue, cash flow and profit, inventory and reorder alerts, supplier price comparisons with source trails, agent payment spend and policy history, and the audit log. Dashboards should support decision making without replacing the fast conversational capture that makes Kwuo useful.
+- Workflow automation: allow recurring supplier-price checks, threshold-based low-stock alerts, approval rules for higher-cost research, and exports for accountants or tax advisors.
+
 ## Boundaries and non-goals
 
 - No real customer funds are held or moved.
