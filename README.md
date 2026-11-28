@@ -118,6 +118,14 @@ The demo uses a Devnet-only policy:
 
 The naira amount shown in the app is an illustrative internal service allowance. It is not a claim that naira settles on-chain, and no real customer funds are held or moved.
 
+## Crypto for all
+
+Kwuo treats crypto as infrastructure, not something the business owner must understand. In the current demo, the agent uses a restricted backend signer and Devnet USDC behind the scenes. The owner sees a plain business result, a simple payment card, and a Solana receipt—not wallets, gas fees, token accounts, seed phrases, or blockchain transaction mechanics.
+
+The future product plan is “crypto for all”: users who already have a wallet can optionally connect it and pre-authorize a capped agent budget, while users without one can fund with familiar fiat money through licensed on/off-ramp partners. That fiat can be converted under the hood into SOL for network fees and USDC for x402 service spend. On the other side, customers and suppliers could receive local fiat, bank transfer, mobile money, or stablecoin settlement depending on what they prefer.
+
+This makes Solana's benefits available to people who would never otherwise touch crypto directly. It remains a post-MVP plan requiring verified providers, custody and key-ownership decisions, KYC/AML checks, and regulatory review; none of it is claimed as a current capability of the Devnet demo.
+
 ## Quick start
 
 Use npm consistently in this workspace.
