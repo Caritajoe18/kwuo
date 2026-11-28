@@ -2,6 +2,8 @@
 
 Voice-first business operations for small businesses, with Solana used only for policy-controlled agent-to-service payments.
 
+Live demo: https://kwuo-tjyy.onrender.com/
+
 See `docs/IMPLEMENTATION_PLAN.md` for the implementation plan and integration decisions.
 
 ## Quick start
@@ -60,7 +62,7 @@ Open `http://localhost:4000` after the local container starts; health is at `/ap
 
 Deployment transactions:
 
-- Program deploy: [`3ME84E8aMPpx2S15tz5drTcnv5TAxyAQyC8G9hVTbD4SGEXeAh6yq7KHgSKwBEJZbeSCswJRpnorrr6oAWLbKZTR`](https://explorer.solana.com/tx/3ME84E8aMPpx2S15tz5drTcnv5TAxyAQyC8G9hVTbD4SGEXeAh6yq7KHgSKwBEJZbeSCswJRpnorrr6oAWLbKZTR?cluster=devnet)
+- Program deploy: [`3ME84E8aMPpx2S15tz5drTcnv5TAxyAQyC8G9hVTbD4SGEXeAh6yq7KHgSKwBEJZbeSCswJRpnorrr6oAWLbKZTR`](https:x//explorer.solana.com/tx/3ME84E8aMPpx2S15tz5drTcnv5TAxyAQyC8G9hVTbD4SGEXeAh6yq7KHgSKwBEJZbeSCswJRpnorrr6oAWLbKZTR?cluster=devnet)
 - PDA initialization: [`57vjbdWPuCTVYsm1W6x4yajxBnTfZhbffpCpEGsqsd94FwtRm6tNREF8Dcm77L3NSkBmHCKLsJvNjPpvr4bZGrS`](https://explorer.solana.com/tx/57vjbdWPuCTVYsm1W6x4yajxBnTfZhbffpCpEGsqsd94FwtRm6tNREF8Dcm77L3NSkBmHCKLsJvNjPpvr4bZGrS?cluster=devnet)
 - Verified x402 payment: [`3BvziaEA38WpqJC7Hu2TxMkNxEneJSV5wh8yg6F9aDhDbejccMhazTpF1UfFCbanSmVr6h9a6DukymcaSK2oKXiy`](https://explorer.solana.com/tx/3BvziaEA38WpqJC7Hu2TxMkNxEneJSV5wh8yg6F9aDhDbejccMhazTpF1UfFCbanSmVr6h9a6DukymcaSK2oKXiy?cluster=devnet)
 
@@ -75,3 +77,5 @@ solana program deploy programs/kwuo/target/deploy/kwuo.so \
 ```
 
 The program keypair is not committed. Keep a backup outside the repository for future upgrades.
+
+The live Render service auto-deploys from `main`. Set `SOLANA_PROGRAM_ID=6YDot8qkkye1swtLTpDBa5EKr4Tq5JE45UxuJMpbiHp4` in the Render environment; the API also canonicalizes the superseded program ID so older deployments do not derive PDAs against the wrong program.

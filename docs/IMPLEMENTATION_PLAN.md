@@ -1,6 +1,6 @@
 # Kwuo Implementation Plan
 
-Status: Phases 1-7 implemented; real Devnet x402 payment verified; Anchor program deployed and business identity PDA initialized on Devnet
+Status: Phases 1-7 implemented; real Devnet x402 payment verified; Anchor program and business identity PDA live on Devnet; public demo deployed at https://kwuo-tjyy.onrender.com/
 
 Date: 2026-11-27
 Source: user-provided project brief for “AI-Powered Business Operations with Agentic Payments on Solana”
@@ -570,4 +570,4 @@ Payments:
 
 ## 14. Immediate Next Action
 
-The next implementation step is public delivery: push `main`, deploy the container to Render with Supabase, ElevenLabs, Solana, and x402 env vars, add the live demo URL to the README, and record the under-three-minute demo video. The Anchor program and business identity PDA are already deployed on Devnet. Phase 8 Pollar remains optional and should not block the demo.
+Public delivery is in place: `main` is pushed and Render auto-deploys from it; the live demo is https://kwuo-tjyy.onrender.com/ and the Anchor program and business identity PDA are on Devnet. Confirm `SOLANA_PROGRAM_ID=6YDot8qkkye1swtLTpDBa5EKr4Tq5JE45UxuJMpbiHp4` in the Render dashboard, then record the under-three-minute demo video. Phase 8 Pollar remains optional and should not block the demo.

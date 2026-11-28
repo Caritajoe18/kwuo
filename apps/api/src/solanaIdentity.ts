@@ -10,12 +10,19 @@ import {
 import { ServiceError } from "./errors.js";
 
 const DEFAULT_PROGRAM_ID = "6YDot8qkkye1swtLTpDBa5EKr4Tq5JE45UxuJMpbiHp4";
+const REPLACED_PROGRAM_IDS = new Set(["4QWAxdCV5Yn2Z3U3Acidubft46jnTdU1abab4vcdxxkc"]);
 const IDENTITY_SEED = Buffer.from("business");
 const DEFAULT_RPC = "https://api.devnet.solana.com";
 
+function configuredProgramId(): string {
+  const configured = process.env.SOLANA_PROGRAM_ID?.trim();
+  if (!configured || REPLACED_PROGRAM_IDS.has(configured)) return DEFAULT_PROGRAM_ID;
+  return configured;
+}
+
 function getProgramId(): PublicKey {
   try {
-    return new PublicKey(process.env.SOLANA_PROGRAM_ID || DEFAULT_PROGRAM_ID);
+    return new PublicKey(configuredProgramId());
   } catch {
     throw new ServiceError("INVALID_PROGRAM_ID", 500, "SOLANA_PROGRAM_ID is not a valid public key.");
   }
@@ -24,7 +31,7 @@ function getProgramId(): PublicKey {
 export function getIdentityStatus() {
   return {
     configured: Boolean(process.env.SOLANA_IDENTITY_AUTHORITY_KEY),
-    programId: process.env.SOLANA_PROGRAM_ID || DEFAULT_PROGRAM_ID,
+    programId: configuredProgramId(),
     rpcUrl: process.env.SOLANA_RPC_URL || DEFAULT_RPC,
   };
 }

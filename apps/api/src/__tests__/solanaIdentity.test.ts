@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { Keypair } from "@solana/web3.js";
+import { Keypair, PublicKey } from "@solana/web3.js";
 import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../app.js";
@@ -48,6 +48,17 @@ describe("solana business identity", () => {
       .subarray(0, 8);
     expect(instruction.data.subarray(0, 8).equals(discriminator)).toBe(true);
     expect(instruction.keys[1]?.pubkey.equals(authority)).toBe(true);
+  });
+
+  it("uses the deployed program when a stale legacy program ID is configured", () => {
+    process.env.SOLANA_PROGRAM_ID = "4QWAxdCV5Yn2Z3U3Acidubft46jnTdU1abab4vcdxxkc";
+    const deployedProgramId = "6YDot8qkkye1swtLTpDBa5EKr4Tq5JE45UxuJMpbiHp4";
+
+    expect(getIdentityStatus().programId).toBe(deployedProgramId);
+    const authority = new PublicKey("BpxrmQPfmV8FVo69WegZeRnt5Nwt7nRExYi4VbhYJzMb");
+    const [pda] = deriveBusinessIdentityPda(authority, "Ada's Mini Mart");
+    expect(pda.toBase58()).toBe("CjLjPi2uAMsuowkX9To9dg2G8E3oXHJfDkFWTr4PZL7w");
+    expect(buildInitializeIdentityInstruction(authority, "Ada's Mini Mart").programId.toBase58()).toBe(deployedProgramId);
   });
 
   it("reports unconfigured identity publishing without publishing anything", async () => {
