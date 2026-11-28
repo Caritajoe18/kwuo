@@ -3,7 +3,9 @@ import type { SupplierResearchInput, SupplierResearchResult } from "@kwuo/shared
 import { ServiceError } from "./errors.js";
 
 const AGENT_URL = "https://api.firecrawl.dev/v2/agent";
-const DEFAULT_MAX_CREDITS = 25;
+const DEFAULT_MAX_CREDITS = 1000;
+const MIN_MAX_CREDITS = 1000;
+const MAX_MAX_CREDITS = 2500;
 const DEFAULT_POLL_INTERVAL_MS = 1500;
 const DEFAULT_TIMEOUT_MS = 90_000;
 
@@ -196,7 +198,10 @@ export async function researchSuppliers(input: SupplierResearchInput): Promise<S
         prompt,
         model: process.env.FIRECRAWL_AGENT_MODEL ?? "spark-2",
         effort: process.env.FIRECRAWL_AGENT_EFFORT ?? "low",
-        maxCredits: numericEnv("FIRECRAWL_MAX_CREDITS", DEFAULT_MAX_CREDITS, 1, 50),
+        maxCredits: Math.max(
+          numericEnv("FIRECRAWL_MAX_CREDITS", DEFAULT_MAX_CREDITS, 1, MAX_MAX_CREDITS),
+          MIN_MAX_CREDITS,
+        ),
         ...(input.location ? { location: { country: input.location } } : {}),
         schema: {
           type: "object",
