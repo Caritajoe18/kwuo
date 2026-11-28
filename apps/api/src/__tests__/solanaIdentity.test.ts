@@ -67,6 +67,11 @@ describe("solana business identity", () => {
     expect(response.body.error).toBe("ONCHAIN_IDENTITY_UNAVAILABLE");
 
     const business = await request(app).get("/api/demo/business").set("x-demo-session", token).expect(200);
-    expect(business.body.onchainIdentities).toEqual([]);
+    expect(business.body.onchainIdentities).toHaveLength(1);
+    expect(business.body.onchainIdentities[0]).toMatchObject({
+      pda: "CjLjPi2uAMsuowkX9To9dg2G8E3oXHJfDkFWTr4PZL7w",
+      authority: "BpxrmQPfmV8FVo69WegZeRnt5Nwt7nRExYi4VbhYJzMb",
+      signature: "57vjbdWPuCTVYsm1W6x4yajxBnTfZhbffpCpEGsqsd94FwtRm6tNREF8Dcm77L3NSkBmHCKLsJvNjPpvr4bZGrS",
+    });
   });
 });

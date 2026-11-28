@@ -9,7 +9,7 @@ import {
 } from "@solana/web3.js";
 import { ServiceError } from "./errors.js";
 
-const DEFAULT_PROGRAM_ID = "4QWAxdCV5Yn2Z3U3Acidubft46jnTdU1abab4vcdxxkc";
+const DEFAULT_PROGRAM_ID = "6YDot8qkkye1swtLTpDBa5EKr4Tq5JE45UxuJMpbiHp4";
 const IDENTITY_SEED = Buffer.from("business");
 const DEFAULT_RPC = "https://api.devnet.solana.com";
 

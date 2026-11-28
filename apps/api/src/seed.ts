@@ -159,6 +159,15 @@ export function createSeedBusiness(): BusinessData {
     },
     paymentAuthorizations: [],
     idempotencyRecords: [],
-    onchainIdentities: [],
+    onchainIdentities: [
+      {
+        id: "seed-onchain-identity-1",
+        pda: "CjLjPi2uAMsuowkX9To9dg2G8E3oXHJfDkFWTr4PZL7w",
+        authority: "BpxrmQPfmV8FVo69WegZeRnt5Nwt7nRExYi4VbhYJzMb",
+        signature: "57vjbdWPuCTVYsm1W6x4yajxBnTfZhbffpCpEGsqsd94FwtRm6tNREF8Dcm77L3NSkBmHCKLsJvNjPpvr4bZGrS",
+        explorerUrl: "https://explorer.solana.com/tx/57vjbdWPuCTVYsm1W6x4yajxBnTfZhbffpCpEGsqsd94FwtRm6tNREF8Dcm77L3NSkBmHCKLsJvNjPpvr4bZGrS?cluster=devnet",
+        createdAt: now,
+      },
+    ],
   };
 }
