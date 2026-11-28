@@ -1,4 +1,4 @@
-# VoiceLedger
+# Kwuo
 
 Voice-first business operations for small businesses, with Solana used only for policy-controlled agent-to-service payments.
 

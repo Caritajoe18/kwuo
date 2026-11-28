@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { SupplierResearchInput, SupplierResearchResult } from "@voiceledger/shared";
+import type { SupplierResearchInput, SupplierResearchResult } from "@kwuo/shared";
 import { ServiceError } from "./errors.js";
 
 const AGENT_URL = "https://api.firecrawl.dev/v2/agent";

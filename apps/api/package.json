@@ -1,5 +1,5 @@
 {
-  "name": "@voiceledger/api",
+  "name": "@kwuo/api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,12 +8,12 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run src"
   },
   "dependencies": {
     "@solana/kit": "^8.6.0",
     "@solana/web3.js": "^1.98.4",
-    "@voiceledger/shared": "*",
+    "@kwuo/shared": "*",
     "@x402/core": "^2.32.0",
     "@x402/express": "^2.32.0",
     "@x402/fetch": "^2.32.0",

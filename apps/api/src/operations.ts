@@ -8,7 +8,7 @@ import type {
   RecordExpenseInput,
   RecordInvoicePaymentInput,
   RecordSaleInput,
-} from "@voiceledger/shared";
+} from "@kwuo/shared";
 import type {
   BusinessData,
   Customer,

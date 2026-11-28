@@ -2,7 +2,7 @@ import type {
   AgentMessage,
   AgentResponse,
   PaidSupplierIntelligenceInput,
-} from "@voiceledger/shared";
+} from "@kwuo/shared";
 import type { BusinessData } from "./domain.js";
 import { ServiceError } from "./errors.js";
 import { recordExpense, recordSale } from "./operations.js";

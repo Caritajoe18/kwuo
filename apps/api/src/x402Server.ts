@@ -139,7 +139,7 @@ export function createPaidResourceMiddleware(
       resource: PAID_SUPPLIER_INTEL_ROUTE,
       description: "Source-backed supplier intelligence for the demo business",
       mimeType: "application/json",
-      serviceName: "VoiceLedger Supplier Intelligence",
+      serviceName: "Kwuo Supplier Intelligence",
     },
   };
 

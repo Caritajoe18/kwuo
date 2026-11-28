@@ -55,7 +55,7 @@ export function readX402Config(): X402Config | undefined {
     atomicAmount,
     feePayer: process.env.X402_FEE_PAYER?.trim() || null,
     rpcUrl: process.env.SOLANA_RPC_URL?.trim() || null,
-    apiBaseUrl: process.env.VOICELEDGER_API_BASE_URL?.trim() || `http://127.0.0.1:${process.env.PORT?.trim() || "4000"}`,
+    apiBaseUrl: process.env.KWUO_API_BASE_URL?.trim() || `http://127.0.0.1:${process.env.PORT?.trim() || "4000"}`,
     signerKey: process.env.X402_PAYMENT_SIGNER_KEY?.trim() || null,
   };
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { AgentResponse, BusinessSummary } from "@voiceledger/shared";
+import type { AgentResponse, BusinessSummary } from "@kwuo/shared";
 import {
   getBusinessOverview,
   getVoiceStatus,
@@ -191,7 +191,7 @@ export function App() {
             V
           </div>
           <div>
-            <p className="text-lg font-semibold tracking-tight text-white">VoiceLedger</p>
+            <p className="text-lg font-semibold tracking-tight text-white">Kwuo</p>
             <p className="text-sm text-emerald-100/55">Your business, spoken into order.</p>
           </div>
         </div>
@@ -236,7 +236,7 @@ export function App() {
                 Good morning, Ada.
               </h1>
               <p className="mt-4 max-w-lg text-base leading-7 text-emerald-100/60">
-                Ask in plain English, or speak. VoiceLedger records the work and keeps your books ready.
+                Ask in plain English, or speak. Kwuo records the work and keeps your books ready.
               </p>
 
               <div className="mt-10 grid h-44 place-items-center rounded-3xl border border-teal-300/20 bg-teal-300/[0.04]">
@@ -256,7 +256,7 @@ export function App() {
                   disabled={transcribing || sending}
                   className="rounded-full border border-teal-300/40 bg-teal-300/10 px-5 py-2.5 text-sm font-medium text-teal-100 transition hover:bg-teal-300/20 disabled:opacity-40"
                 >
-                  {recording ? "Stop recording" : transcribing ? "Transcribing..." : "Speak to VoiceLedger"}
+                  {recording ? "Stop recording" : transcribing ? "Transcribing..." : "Speak to Kwuo"}
                 </button>
                 <span className="text-xs text-emerald-100/40">
                   {voiceStatus?.transcriptionEnabled ? "Voice ready" : "Text fallback ready"}
@@ -265,14 +265,14 @@ export function App() {
 
               <form onSubmit={handleSubmit} className="mt-6 rounded-2xl border border-white/10 bg-black/20 p-3">
                 <label htmlFor="agent-command" className="sr-only">
-                  Tell VoiceLedger what happened
+                  Tell Kwuo what happened
                 </label>
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <input
                     id="agent-command"
                     value={command}
                     onChange={(event) => setCommand(event.target.value)}
-                    placeholder="Tell VoiceLedger what happened..."
+                    placeholder="Tell Kwuo what happened..."
                     className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none placeholder:text-emerald-100/30 focus:border-teal-300/50"
                   />
                   <button
@@ -287,7 +287,7 @@ export function App() {
 
               {agentResponse && (
                 <div className="mt-4 rounded-2xl border border-teal-300/20 bg-teal-300/[0.06] p-4">
-                  <p className="text-xs uppercase tracking-[0.16em] text-teal-200/60">VoiceLedger</p>
+                  <p className="text-xs uppercase tracking-[0.16em] text-teal-200/60">Kwuo</p>
                   <p className="mt-2 text-sm leading-6 text-white">{agentResponse.text}</p>
                   {agentResponse.actions.length > 0 && (
                     <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-emerald-100/40">

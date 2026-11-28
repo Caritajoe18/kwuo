@@ -7,7 +7,7 @@ import {
   PaidSupplierIntelligenceResponseSchema,
   type PaidSupplierIntelligenceInput,
   type PaidSupplierIntelligenceResponse,
-} from "@voiceledger/shared";
+} from "@kwuo/shared";
 import { ServiceError } from "./errors.js";
 import { PAID_SUPPLIER_INTEL_ROUTE, requireX402SignerConfig } from "./x402Config.js";
 

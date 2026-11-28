@@ -1,4 +1,4 @@
-import type { AgentResponse, BusinessSummary, DemoSession } from "@voiceledger/shared";
+import type { AgentResponse, BusinessSummary, DemoSession } from "@kwuo/shared";
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 const SESSION_KEY = "voiceLedgerSession";

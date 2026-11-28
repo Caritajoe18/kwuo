@@ -156,7 +156,7 @@ describe("x402 paid supplier intelligence", () => {
     await once(server, "listening");
     const address = server.address() as AddressInfo;
     baseUrl = `http://127.0.0.1:${address.port}`;
-    process.env.VOICELEDGER_API_BASE_URL = baseUrl;
+    process.env.KWUO_API_BASE_URL = baseUrl;
   });
 
   afterAll(async () => {

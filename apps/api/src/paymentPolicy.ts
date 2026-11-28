@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { PaymentReceipt } from "@voiceledger/shared";
+import type { PaymentReceipt } from "@kwuo/shared";
 import { Decimal } from "decimal.js";
 import type { BusinessData, PaymentAuthorization } from "./domain.js";
 import { ServiceError } from "./errors.js";

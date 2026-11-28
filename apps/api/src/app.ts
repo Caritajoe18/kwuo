@@ -15,7 +15,7 @@ import {
   RecordSaleInputSchema,
   SupplierResearchInputSchema,
   VoiceSpeakInputSchema,
-} from "@voiceledger/shared";
+} from "@kwuo/shared";
 import { handleAgentMessage } from "./agent.js";
 import { ServiceError } from "./errors.js";
 import {
@@ -104,7 +104,7 @@ export function createApp(options: CreateAppOptions = {}) {
   app.use(express.json({ limit: "2mb" }));
 
   app.get("/api/health", (_req, res) => {
-    res.json({ status: "ok", service: "voiceledger-api" });
+    res.json({ status: "ok", service: "kwuo-api" });
   });
 
   app.post("/api/demo/session", (_req, res) => {

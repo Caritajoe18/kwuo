@@ -1,4 +1,4 @@
-import type { SupplierResearchResult } from "@voiceledger/shared";
+import type { SupplierResearchResult } from "@kwuo/shared";
 
 export type AccountType = "asset" | "liability" | "equity" | "revenue" | "expense" | "cogs";
 

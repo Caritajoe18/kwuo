@@ -1,12 +1,12 @@
 [package]
-name = "voice-ledger"
+name = "kwuo"
 version = "0.1.0"
-description = "Minimal business identity program for VoiceLedger"
+description = "Minimal business identity program for Kwuo"
 edition = "2021"
 
 [lib]
 crate-type = ["cdylib", "lib"]
-name = "voice_ledger"
+name = "kwuo"
 
 [features]
 no-entrypoint = []

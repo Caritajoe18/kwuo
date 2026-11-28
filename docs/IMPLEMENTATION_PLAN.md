@@ -1,4 +1,4 @@
-# VoiceLedger Implementation Plan
+# Kwuo Implementation Plan
 
 Status: Phase 7 implemented; real Devnet x402 payment verified; Devnet program deployment pending
 
@@ -7,7 +7,7 @@ Source: user-provided project brief for “AI-Powered Business Operations with A
 
 ## 1. Product Decision
 
-VoiceLedger is a business operations application with embedded payment infrastructure. It is not a wallet app and not a blockchain app for its own sake.
+Kwuo is a business operations application with embedded payment infrastructure. It is not a wallet app and not a blockchain app for its own sake.
 
 For the hackathon, the business owner experiences:
 
@@ -26,7 +26,7 @@ Private business records stay off-chain.
 
 ## 2. Repository Inspection
 
-`/Users/carita` is a home directory, not a git repository and not a VoiceLedger project root. No `VoiceLedger`, `voice-ledger`, or `voiceledger` project was found.
+`/Users/carita` is a home directory, not a git repository and not a Kwuo project root. No `Kwuo`, `kwuo`, or `kwuoledger` project was found.
 
 Relevant adjacent assets exist but should be treated as reference material, not copied wholesale:
 
@@ -38,7 +38,7 @@ Relevant adjacent assets exist but should be treated as reference material, not 
 
 Recommended new project location:
 
-`/Users/carita/Desktop/voice-ledger`
+`/Users/carita/Desktop/kwuo`
 
 ## 3. Scope Lock for Hackathon
 
@@ -79,12 +79,12 @@ Explicit non-goals:
 ## 4. Recommended Monorepo
 
 ```text
-voice-ledger/
+kwuo/
   apps/
     web/                         React + TypeScript + Vite + Tailwind
     api/                         Node.js + TypeScript + Express
   programs/
-    voiceledger/                 Rust + Anchor business identity program
+    kwuo/                        Rust + Anchor business identity program
   packages/
     shared/                      Zod schemas and shared types
     solana-client/               TypeScript program/x402 client wrappers
@@ -567,4 +567,4 @@ Payments:
 
 ## 14. Immediate Next Action
 
-The next implementation step is Phase 0: scaffold `/Users/carita/Desktop/voice-ledger`, pin the stack, verify the chosen x402 facilitator’s live supported configuration, and write the decision docs before writing application code.
+The next implementation step is Phase 0: scaffold `/Users/carita/Desktop/kwuo`, pin the stack, verify the chosen x402 facilitator’s live supported configuration, and write the decision docs before writing application code.
