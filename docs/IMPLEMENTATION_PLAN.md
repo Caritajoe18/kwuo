@@ -525,7 +525,7 @@ AI and integrations:
 
 - [ ] Tools use validated Zod schemas and application services.
 - [ ] Ambiguous actions trigger clarification.
-- [ ] ElevenLabs STT/TTS works with text fallback.
+- [x] ElevenLabs STT/TTS works with text fallback.
 - [ ] Firecrawl results include source references and timestamps.
 - [ ] External content is treated as untrusted.
 - [ ] Model cannot access signing keys or alter payment policy.
