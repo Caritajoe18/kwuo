@@ -6,34 +6,15 @@ Live demo: https://kwuo-tjyy.onrender.com/
 
 See `docs/IMPLEMENTATION_PLAN.md` for the full implementation plan, integration decisions, architecture, acceptance criteria, and demo script.
 
-## Why Kwuo exists
+## Project description
 
-Many SMEs are run by people who are not fluent at typing. Even people who learned it often find conventional accounting and ledger systems to be a chore; the manual way can still feel faster. Kwuo removes that friction: you talk out records the way you would think out loud, and the system turns the sentence into reliable business records.
+Kwuo is a voice-first business operations app for SMEs in Nigeria and Africa. It solves a real accessibility problem: many owners are not comfortable typing into accounting systems, so manual records still feel faster. With Kwuo, they speak naturally—“Okeke bought 5 bags of sugar”—and the app records sales, updates inventory, posts balanced double-entry ledger entries, and answers revenue, profit, cash and low-stock questions from stored data.
 
-For most SMEs, the first job is simple: manage inventory, record sales, and understand money. That is Kwuo's first system. A shop owner can say:
+For most SMEs, that ledger and finance manager is the first system. For research-heavy businesses—provision stores, pharmacies, bakeries, building-material yards, fashion shops, agro-input dealers, electronics sellers, packaging printers and small exporters—the autonomous pay agent is the headline value: it turns a need for current supplier prices into a sourced result without wallet connection or browsing ten sites.
 
-- "Okeke bought 5 bags of sugar."
-- "I sold five cartons of milk for 45000 naira."
-- "How much revenue did I make today?"
-- "Which products are running low?"
+The flow is simple. ElevenLabs speech-to-text runs securely on the backend, the transcript passes through a validated agent that calls business tools, and ElevenLabs text-to-speech reads the confirmation back. Text input remains a fallback. Firecrawl gathers public, source-backed supplier pages with URLs and timestamps. If the owner asks for verified supplier prices, the agent checks a server-side spending policy, uses x402 on Solana Devnet with USDC, settles through the facilitator, and only then delivers the research. The UI shows requested → policy checked → authorized → settled → resource delivered, with an immutable Solana receipt. A small Anchor program initializes a business identity PDA; private records stay off-chain.
 
-Kwuo records the sale, updates stock, posts balanced ledger entries, and answers from stored data instead of inventing numbers.
-
-The second layer is useful data sourcing and autonomous service payments. Firecrawl finds public supplier information with source URLs and timestamps. When a business needs current, protected supplier pricing, the agent can make a policy-controlled x402 payment and only use the result after settlement. For a provision store this is an added advantage; for research-heavy operators it is the main selling point.
-
-Industries where this matters include:
-
-- provision stores, supermarkets, and neighborhood retail;
-- pharmacies and medical supply shops;
-- bakeries and small food processors;
-- building-material yards and hardware stores;
-- fashion, fabric, and garment businesses;
-- agro-input and fertilizer dealers;
-- electronics and spare-parts sellers;
-- packaging printers and small manufacturers;
-- small logistics, import, and export operators.
-
-For research-heavy SMEs, the autonomous pay agent is the major value: "get verified supplier prices" becomes a sourced result without wallet connection, network selection, seed phrases, or browsing ten sites. The ledger and finance manager remains the added advantage that keeps the business books correct.
+Accessibility is central: no signup, wallet, seed phrase, SOL balance, or blockchain knowledge is required, and local-language voice support is planned. “Crypto for all” means Solana stays under the hood: users can later connect a wallet or fund with familiar fiat, while Kwuo converts to SOL/USDC for x402 payments and supports broader fiat or stablecoin settlement for customers and suppliers.
 
 ## Product decision
 
