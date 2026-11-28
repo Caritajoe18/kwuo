@@ -1,4 +1,7 @@
 import { randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import cors from "cors";
 import express, { type NextFunction, type Request, type Response } from "express";
 import { ZodError } from "zod";
@@ -97,7 +100,7 @@ export function createApp(options: CreateAppOptions = {}) {
 
   app.use(
     cors({
-      origin: process.env.CORS_ORIGIN ?? true,
+      origin: process.env.CORS_ORIGIN?.trim() || true,
       credentials: true,
     }),
   );
@@ -402,6 +405,18 @@ export function createApp(options: CreateAppOptions = {}) {
     const business = businessFrom(req, res);
     if (business) res.json(getLedger(business));
   });
+
+  const webDist = resolve(dirname(fileURLToPath(import.meta.url)), "../../web/dist");
+  if (existsSync(webDist)) {
+    app.use(express.static(webDist));
+    app.use((req, res, next) => {
+      if (req.path.startsWith("/api/")) {
+        next();
+        return;
+      }
+      res.sendFile(resolve(webDist, "index.html"));
+    });
+  }
 
   app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (error instanceof ZodError) {
