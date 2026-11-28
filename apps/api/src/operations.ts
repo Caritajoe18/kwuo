@@ -86,6 +86,12 @@ export function recordSale(business: BusinessData, input: RecordSaleInput) {
   const unitPrice = amount.div(quantity);
   const costOfGoodsSold = new Decimal(product.purchasePrice).times(quantity);
   const at = new Date().toISOString();
+  const customerName = input.customerName?.trim();
+  const customer = customerName
+    ? (business.customers.find(
+        (item) => item.name.toLowerCase() === customerName.toLowerCase(),
+      ) ?? createCustomer(business, { name: customerName }))
+    : undefined;
 
   product.stock = toCount(available.minus(quantity));
   business.inventoryMovements.push({
@@ -103,6 +109,7 @@ export function recordSale(business: BusinessData, input: RecordSaleInput) {
     id: randomUUID(),
     productId: product.id,
     productName: product.name,
+    customerName: customer?.name ?? null,
     quantity: toCount(quantity),
     unitPrice: toMoney(unitPrice),
     amount: toMoney(amount),
@@ -113,7 +120,7 @@ export function recordSale(business: BusinessData, input: RecordSaleInput) {
 
   const journal = addJournal(business, {
     date: at,
-    description: `Sale of ${toCount(quantity)} ${product.name}`,
+    description: `Sale of ${toCount(quantity)} ${product.name}${customer ? ` to ${customer.name}` : ""}`,
     sourceType: "sale",
     sourceId: sale.id,
     lines: [
@@ -124,7 +131,7 @@ export function recordSale(business: BusinessData, input: RecordSaleInput) {
     ],
   });
 
-  const summaryText = `Sale recorded: ${formatNairaText(toMoney(amount))} for ${toCount(quantity)} ${product.name}. ${product.stock} left.`;
+  const summaryText = `Sale recorded: ${formatNairaText(toMoney(amount))} for ${toCount(quantity)} ${product.name}${customer ? ` to ${customer.name}` : ""}. ${product.stock} left.`;
   addAudit(business, "user", "sale.recorded", input, summaryText);
 
   return { sale, product, journal, text: summaryText };

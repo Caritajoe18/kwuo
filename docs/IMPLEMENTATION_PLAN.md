@@ -507,53 +507,53 @@ Do not start Phase 8 until Phases 1–7 are stable.
 
 Product experience:
 
-- [ ] App opens without registration.
-- [ ] Anonymous visitors receive isolated demo sessions.
-- [ ] Voice and text input work.
-- [ ] Core operations require no wallet connection.
-- [ ] Interface is conversational rather than dashboard-first.
-- [ ] Demo data can be reset safely.
+- [x] App opens without registration.
+- [x] Anonymous visitors receive isolated demo sessions.
+- [x] Voice and text input work.
+- [x] Core operations require no wallet connection.
+- [x] Interface is conversational rather than dashboard-first.
+- [x] Demo data can be reset safely.
 
 Business operations:
 
-- [ ] Sales and expenses persist correctly.
-- [ ] Sales update inventory through movement records.
-- [ ] Journal entries balance.
-- [ ] Money uses decimal-safe handling.
-- [ ] Revenue and profit are distinguished.
-- [ ] Invoices and outstanding balances come from stored data.
+- [x] Sales and expenses persist correctly.
+- [x] Sales update inventory through movement records.
+- [x] Journal entries balance.
+- [x] Money uses decimal-safe handling.
+- [x] Revenue and profit are distinguished.
+- [x] Invoices and outstanding balances come from stored data.
 
 AI and integrations:
 
-- [ ] Tools use validated Zod schemas and application services.
-- [ ] Ambiguous actions trigger clarification.
+- [x] Tools use validated Zod schemas and application services.
+- [x] Ambiguous actions trigger clarification.
 - [x] ElevenLabs STT/TTS works with text fallback.
-- [ ] Firecrawl results include source references and timestamps.
-- [ ] External content is treated as untrusted.
-- [ ] Model cannot access signing keys or alter payment policy.
+- [x] Firecrawl results include source references and timestamps.
+- [x] External content is treated as untrusted.
+- [x] Model cannot access signing keys or alter payment policy.
 
 Solana and x402:
 
 - [ ] Anchor program is tested and deployed to Devnet.
 - [ ] Business identity PDA is initialized.
-- [ ] Backend interacts with the program through TypeScript.
-- [ ] A real protected x402 resource endpoint exists.
-- [ ] A supported Solana Devnet payment is submitted and verified.
-- [ ] Limits and allowlists are enforced server-side.
-- [ ] Resource fulfillment occurs only after verification.
-- [ ] Transaction signatures are recorded and independently verifiable.
-- [ ] No private signing material is exposed.
+- [x] Backend interacts with the program through TypeScript.
+- [x] A real protected x402 resource endpoint exists.
+- [x] A supported Solana Devnet payment is submitted and verified.
+- [x] Limits and allowlists are enforced server-side.
+- [x] Resource fulfillment occurs only after verification.
+- [x] Transaction signatures are recorded and independently verifiable.
+- [x] No private signing material is exposed.
 
 Payments:
 
-- [ ] Local fiat and x402 are clearly separated.
-- [ ] No unsupported NGN settlement claim is made.
-- [ ] Pollar is omitted or used only with a verified, tested capability.
+- [x] Local fiat and x402 are clearly separated.
+- [x] No unsupported NGN settlement claim is made.
+- [x] Pollar is omitted or used only with a verified, tested capability.
 
 ## 13. Judge Demonstration Script
 
 1. Open app. No registration, login, or wallet connection.
-2. Say: “I sold five cartons of milk for 45,000 naira.” Show sale, accounting entries, and updated stock.
+2. Say: “Okeke bought 5 bags of sugar.” Show the buyer record, sale, accounting entries, and updated stock. Then say: “I sold five cartons of milk for 45,000 naira.” Show sale, accounting entries, and updated stock.
 3. Ask: “How much revenue did I make today?” Show database-calculated answer and label it revenue.
 4. Ask: “Which products are running low?” Show low-stock result from inventory records.
 5. Ask: “Find packaging suppliers around Lagos and compare their prices.” Show sourced results, URLs, timestamps, and missing/unverified values.
@@ -570,4 +570,4 @@ Payments:
 
 ## 14. Immediate Next Action
 
-The next implementation step is Phase 0: scaffold `/Users/carita/Desktop/kwuo`, pin the stack, verify the chosen x402 facilitator’s live supported configuration, and write the decision docs before writing application code.
+The next implementation step is deployment and the remaining optional on-chain milestone: push `main`, deploy the container to Render with Supabase, ElevenLabs, Solana, and x402 env vars, then deploy the Anchor program to Devnet and initialize the business identity PDA if required for judging. Phase 8 Pollar remains optional and should not block the demo.

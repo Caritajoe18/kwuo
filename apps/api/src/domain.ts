@@ -48,6 +48,7 @@ export interface Sale {
   id: string;
   productId: string;
   productName: string;
+  customerName?: string | null;
   quantity: string;
   unitPrice: string;
   amount: string;

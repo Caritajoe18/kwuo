@@ -24,6 +24,7 @@ export function createSeedBusiness(): BusinessData {
       { id: "noodles", name: "Noodles", purchasePrice: "8000.00", sellingPrice: "10000.00", stock: "30", lowStockThreshold: "20" },
       { id: "cooking-oil", name: "Cooking oil", purchasePrice: "25000.00", sellingPrice: "30000.00", stock: "12", lowStockThreshold: "15" },
       { id: "beverages", name: "Beverages", purchasePrice: "12000.00", sellingPrice: "15000.00", stock: "18", lowStockThreshold: "15" },
+      { id: "sugar", name: "Sugar", purchasePrice: "18000.00", sellingPrice: "22000.00", stock: "10", lowStockThreshold: "8" },
     ],
     inventoryMovements: [
       { id: "seed-im-1", productId: "milk", productName: "Milk", type: "purchase", quantity: "20", unitCost: "7000.00", reference: "opening stock", createdAt: now },
@@ -31,6 +32,7 @@ export function createSeedBusiness(): BusinessData {
       { id: "seed-im-3", productId: "noodles", productName: "Noodles", type: "purchase", quantity: "30", unitCost: "8000.00", reference: "opening stock", createdAt: now },
       { id: "seed-im-4", productId: "cooking-oil", productName: "Cooking oil", type: "purchase", quantity: "12", unitCost: "25000.00", reference: "opening stock", createdAt: now },
       { id: "seed-im-5", productId: "beverages", productName: "Beverages", type: "purchase", quantity: "18", unitCost: "12000.00", reference: "opening stock", createdAt: now },
+      { id: "seed-im-6", productId: "sugar", productName: "Sugar", type: "purchase", quantity: "10", unitCost: "18000.00", reference: "opening stock", createdAt: now },
     ],
     sales: [
       { id: "seed-sale-1", productId: "milk", productName: "Milk", quantity: "3", unitPrice: "9000.00", amount: "27000.00", costOfGoodsSold: "21000.00", createdAt: now },
@@ -69,8 +71,8 @@ export function createSeedBusiness(): BusinessData {
         sourceType: "opening",
         lines: [
           { accountId: "cash", debit: "250000.00", credit: "0.00" },
-          { accountId: "inventory", debit: "2021000.00", credit: "0.00" },
-          { accountId: "equity", debit: "0.00", credit: "2271000.00" },
+          { accountId: "inventory", debit: "2201000.00", credit: "0.00" },
+          { accountId: "equity", debit: "0.00", credit: "2451000.00" },
         ],
       },
       {

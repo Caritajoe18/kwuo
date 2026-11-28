@@ -46,6 +46,7 @@ export function App() {
   const [resetting, setResetting] = useState(false);
   const [command, setCommand] = useState("");
   const [agentResponse, setAgentResponse] = useState<AgentResponse | null>(null);
+  const [heardText, setHeardText] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState<VoiceStatus | null>(null);
   const [recording, setRecording] = useState(false);
@@ -84,6 +85,7 @@ export function App() {
     try {
       setOverview(await resetDemoSession());
       setAgentResponse(null);
+      setHeardText(null);
       setCommand("");
       if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
       audioUrlRef.current = null;
@@ -128,6 +130,7 @@ export function App() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setHeardText(null);
     void handleSend(command);
   }
 
@@ -136,6 +139,7 @@ export function App() {
     setError("");
     try {
       const text = await transcribeAudio(audio);
+      setHeardText(text);
       setCommand(text);
       await handleSend(text);
     } catch (cause) {
@@ -287,6 +291,9 @@ export function App() {
 
               {agentResponse && (
                 <div className="mt-4 rounded-2xl border border-teal-300/20 bg-teal-300/[0.06] p-4">
+                  {heardText && (
+                    <p className="mb-3 text-xs leading-5 text-emerald-100/45">Heard: “{heardText}”</p>
+                  )}
                   <p className="text-xs uppercase tracking-[0.16em] text-teal-200/60">Kwuo</p>
                   <p className="mt-2 text-sm leading-6 text-white">{agentResponse.text}</p>
                   {agentResponse.actions.length > 0 && (
@@ -310,7 +317,7 @@ export function App() {
                 <p className="text-xs uppercase tracking-[0.16em] text-emerald-100/45">Try saying</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {[
-                    "I sold 2 cartons of milk for 18000 naira",
+                    "Okeke bought 5 bags of sugar",
                     "I spent 2500 on transport",
                     "How much profit?",
                     "What is running low?",
@@ -319,7 +326,10 @@ export function App() {
                     <button
                       type="button"
                       key={prompt}
-                      onClick={() => void handleSend(prompt)}
+                      onClick={() => {
+                        setHeardText(null);
+                        void handleSend(prompt);
+                      }}
                       disabled={sending}
                       className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-emerald-100/70 transition hover:border-teal-300/40 hover:text-white disabled:opacity-40"
                     >

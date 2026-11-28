@@ -64,6 +64,7 @@ export const RecordSaleInputSchema = z
     productName: z.string().optional(),
     quantity: CountSchema,
     amount: MoneySchema.optional(),
+    customerName: z.string().min(1).optional(),
   })
   .refine((value) => Boolean(value.productId || value.productName), {
     message: "Provide productId or productName",

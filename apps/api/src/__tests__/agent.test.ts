@@ -73,6 +73,44 @@ describe("agent tool runner", () => {
     expect(business.summary.cashBalance).toBe("459500.00");
   });
 
+  it("records a buyer command with a misspelled product and deducts inventory", async () => {
+    const token = await createSessionToken();
+    const response = await sendMessage(token, "okeke bought 5 bags o sugs").expect(200);
+
+    expect(response.body.actions[0].type).toBe("sale_recorded");
+    expect(response.body.text).toContain("₦110,000");
+    expect(response.body.text).toContain("Okeke");
+
+    const sales = await request(app).get("/api/sales").set("x-demo-session", token).expect(200);
+    expect(sales.body.at(-1)).toMatchObject({
+      productName: "Sugar",
+      customerName: "Okeke",
+      quantity: "5",
+      amount: "110000.00",
+    });
+
+    expect(response.body.text).toContain("5 left");
+
+    const movements = await request(app).get("/api/inventory").set("x-demo-session", token).expect(200);
+    expect(
+      movements.body.some(
+        (item: { type: string; productName: string; quantity: string }) =>
+          item.type === "sale" && item.productName === "Sugar" && item.quantity === "5",
+      ),
+    ).toBe(true);
+  });
+
+  it("treats 'I bought' as an expense, not a sale", async () => {
+    const token = await createSessionToken();
+    const response = await sendMessage(token, "I bought 5 bags of sugar for 90000 naira").expect(200);
+
+    expect(response.body.actions[0].type).toBe("expense_recorded");
+
+    const business = await getBusiness(token);
+    expect(business.counts.sales).toBe(2);
+    expect(business.summary.cashBalance).toBe("371500.00");
+  });
+
   it("asks for missing details without changing records", async () => {
     const token = await createSessionToken();
     const before = await getBusiness(token);
