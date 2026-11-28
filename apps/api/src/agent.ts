@@ -26,6 +26,104 @@ function formatNaira(value: string): string {
   return `₦${new Intl.NumberFormat("en-NG", { maximumFractionDigits: 0 }).format(Number(value))}`;
 }
 
+const SMALL_NUMBER_WORDS: Record<string, number> = {
+  zero: 0,
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+};
+
+const TENS_NUMBER_WORDS: Record<string, number> = {
+  twenty: 20,
+  thirty: 30,
+  forty: 40,
+  fifty: 50,
+  sixty: 60,
+  seventy: 70,
+  eighty: 80,
+  ninety: 90,
+};
+
+const NUMBER_WORD_TOKENS = [
+  ...Object.keys(SMALL_NUMBER_WORDS),
+  ...Object.keys(TENS_NUMBER_WORDS),
+  "hundred",
+  "thousand",
+  "and",
+  "an",
+  "a",
+].sort((left, right) => right.length - left.length);
+const NUMBER_WORD_TOKEN_PATTERN = NUMBER_WORD_TOKENS.join("|");
+const NUMBER_WORD_PATTERN = new RegExp(
+  `\\b(?:${NUMBER_WORD_TOKEN_PATTERN})(?:[\\s-]+(?:${NUMBER_WORD_TOKEN_PATTERN}))*\\b`,
+  "gi",
+);
+
+function parseNumberWords(value: string): number | undefined {
+  const tokens = value
+    .toLowerCase()
+    .replace(/[–—-]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+  let total = 0;
+  let current = 0;
+  let found = false;
+
+  for (const token of tokens) {
+    if (token === "and") {
+      found = true;
+      continue;
+    }
+    if (token === "a" || token === "an") {
+      current += 1;
+      found = true;
+      continue;
+    }
+    const small = SMALL_NUMBER_WORDS[token];
+    if (small !== undefined) {
+      current += small;
+      found = true;
+      continue;
+    }
+    const tens = TENS_NUMBER_WORDS[token];
+    if (tens !== undefined) {
+      current += tens;
+      found = true;
+      continue;
+    }
+    if (token === "hundred") {
+      current = (current || 1) * 100;
+      found = true;
+      continue;
+    }
+    if (token === "thousand") {
+      total += (current || 1) * 1000;
+      current = 0;
+      found = true;
+      continue;
+    }
+    if (found) break;
+  }
+
+  return found ? total + current : undefined;
+}
+
 function makeResponse(
   text: string,
   actions: AgentResponse["actions"] = [],
@@ -46,13 +144,24 @@ function findProduct(business: BusinessData, message: string) {
 }
 
 function parseAmount(message: string): string | undefined {
-  const match = message.match(/(?:₦\s*)?([\d,]+(?:\.\d{1,2})?)\s*(?:naira|₦)/i);
-  return match?.[1]?.replaceAll(",", "");
+  const digits = message.match(/(?:₦\s*)?([\d,]+(?:\.\d{1,2})?)\s*(?:naira|₦)/i);
+  if (digits?.[1]) return digits[1].replaceAll(",", "");
+
+  const beforeCurrency = message.split(/\bnaira\b|₦/i)[0] ?? message;
+  const afterFor = beforeCurrency.split(/\bfor\b/i).at(-1) ?? beforeCurrency;
+  const words = afterFor.match(NUMBER_WORD_PATTERN)?.at(-1);
+  const value = parseNumberWords(words ?? "");
+  return value === undefined ? undefined : String(value);
 }
 
 function parseQuantity(message: string): string | undefined {
-  const match = message.match(/\b(\d+(?:\.\d{1,3})?)\b/);
-  return match?.[1];
+  const beforeAmount = message.split(/\bfor\b/i)[0] ?? message;
+  const digits = beforeAmount.match(/\b(\d[\d,]*(?:\.\d{1,3})?)\b/);
+  if (digits?.[1]) return digits[1].replaceAll(",", "");
+
+  const words = beforeAmount.match(NUMBER_WORD_PATTERN)?.at(-1);
+  const value = parseNumberWords(words ?? "");
+  return value === undefined ? undefined : String(value);
 }
 
 function handleSale(business: BusinessData, message: string): AgentResponse | undefined {
@@ -91,11 +200,15 @@ function handleSale(business: BusinessData, message: string): AgentResponse | un
 function handleExpense(business: BusinessData, message: string): AgentResponse | undefined {
   if (!/\b(spent|paid|expense|bought)\b/i.test(message)) return undefined;
 
-  const match = message.match(
-    /\b(?:spent|paid|bought|expense)\b\s*(?:₦\s*)?([\d,]+(?:\.\d{1,2})?)\s*(?:naira|₦)?\s*(?:on|for)?\s*(.*)/i,
-  );
-  const amount = match?.[1]?.replaceAll(",", "");
-  const description = match?.[2]?.trim();
+  const rest = message.replace(/^.*?\b(?:spent|paid|bought|expense)\b\s*(?:₦\s*)?/i, "");
+  const digits = rest.match(/^([\d,]+(?:\.\d{1,2})?)/);
+  const words = rest.match(new RegExp(`^${NUMBER_WORD_PATTERN.source}`, "i"));
+  const rawAmount = digits?.[0] ?? words?.[0] ?? "";
+  const amount = digits?.[1]?.replaceAll(",", "") ?? parseNumberWords(rawAmount)?.toString();
+  const description = rest
+    .slice(rawAmount.length)
+    .replace(/^\s*(?:naira|₦)?\s*(?:on|for)?\s*/i, "")
+    .trim();
   if (!amount) return clarification("How much did you spend?");
   if (!description) return clarification("What was the expense for?");
 

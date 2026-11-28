@@ -40,6 +40,39 @@ describe("agent tool runner", () => {
     expect(business.summary.revenue).toBe("260000.00");
   });
 
+  it("records a sale spoken with number words", async () => {
+    const token = await createSessionToken();
+    const response = await sendMessage(token, "I sold two cartons of milk for eighteen thousand naira").expect(200);
+
+    expect(response.body.actions[0].type).toBe("sale_recorded");
+    expect(response.body.text).toContain("18,000");
+
+    const business = await getBusiness(token);
+    expect(business.summary.cashBalance).toBe("479500.00");
+    expect(business.summary.revenue).toBe("260000.00");
+  });
+
+  it("records the exact spoken transcript without mistaking the amount for quantity", async () => {
+    const token = await createSessionToken();
+    const response = await sendMessage(token, "I sold two cartons of milk for 18,000 naira.").expect(200);
+
+    expect(response.body.actions[0].type).toBe("sale_recorded");
+
+    const sales = await request(app).get("/api/sales").set("x-demo-session", token).expect(200);
+    expect(sales.body.at(-1).quantity).toBe("2");
+    expect(sales.body.at(-1).amount).toBe("18000.00");
+  });
+
+  it("records an expense spoken with number words", async () => {
+    const token = await createSessionToken();
+    const response = await sendMessage(token, "I spent two thousand naira on generator fuel").expect(200);
+
+    expect(response.body.actions[0].type).toBe("expense_recorded");
+
+    const business = await getBusiness(token);
+    expect(business.summary.cashBalance).toBe("459500.00");
+  });
+
   it("asks for missing details without changing records", async () => {
     const token = await createSessionToken();
     const before = await getBusiness(token);

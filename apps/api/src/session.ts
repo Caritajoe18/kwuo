@@ -14,7 +14,9 @@ function readToken(req: Request): string | undefined {
   const cookie = req.header("cookie") ?? "";
   for (const part of cookie.split(";")) {
     const [name, value] = part.trim().split("=");
-    if (name === "kwuoSession" && value) return decodeURIComponent(value);
+    if ((name === "kwuoSession" || name === "voiceLedgerSession") && value) {
+      return decodeURIComponent(value);
+    }
   }
   return undefined;
 }
