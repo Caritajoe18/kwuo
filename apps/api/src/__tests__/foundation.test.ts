@@ -16,7 +16,8 @@ describe("foundation demo sessions", () => {
 
     expect(first.body.sessionToken).toBeTruthy();
     expect(second.body.sessionToken).not.toBe(first.body.sessionToken);
-    expect(first.body.businessId).toBe("ada-mini-mart-demo");
+    expect(first.body.businessId).toMatch(/^ada-mini-mart-demo-/);
+    expect(second.body.businessId).not.toBe(first.body.businessId);
   });
 
   it("returns seeded business data from database-shaped records", async () => {
@@ -27,9 +28,9 @@ describe("foundation demo sessions", () => {
       .expect(200);
 
     expect(response.body.summary.name).toBe("Ada's Mini Mart");
-    expect(response.body.summary.revenue).toBe("242000.00");
-    expect(response.body.summary.netProfit).toBe("65500.00");
-    expect(response.body.summary.cashBalance).toBe("461500.00");
+    expect(response.body.summary.revenue).toBe("397000.00");
+    expect(response.body.summary.netProfit).toBe("95500.00");
+    expect(response.body.summary.cashBalance).toBe("616500.00");
   });
 
   it("requires a session for business data", async () => {

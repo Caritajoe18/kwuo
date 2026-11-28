@@ -9,6 +9,7 @@ import type {
   VerifyResponse,
 } from "@x402/core/types";
 import { Keypair } from "@solana/web3.js";
+import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../app.js";
 import type { BusinessData } from "../domain.js";
@@ -222,6 +223,58 @@ describe("x402 paid supplier intelligence", () => {
     const record = (await recordResponse.json()) as { settlementStatus: string; transactionSignature: string };
     expect(record.settlementStatus).toBe("settled");
     expect(record.transactionSignature).toBe(testSignature);
+  });
+
+  it("reports a settled payment truthfully when the protected service fails", async () => {
+    const agentApp = createApp({
+      paidResourceClient: {
+        async request() {
+          return {
+            payment: {
+              status: "verified" as const,
+              network: "solana-devnet" as const,
+              asset: "USDC" as const,
+              amount: "0.10",
+              transactionSignature: testSignature,
+              explorerUrl: `https://explorer.solana.com/tx/${testSignature}?cluster=devnet`,
+            },
+            result: {
+              suppliers: [],
+              sources: [],
+              unverifiedFields: ["Supplier research stopped at its credit limit; no partial data was used."],
+            },
+            fulfilled: false,
+            notes: ["Supplier research stopped at its credit limit; no partial data was used."],
+          };
+        },
+      },
+    });
+    const created = await request(agentApp).post("/api/demo/session").expect(201);
+    const token = created.body.sessionToken as string;
+
+    const response = await request(agentApp)
+      .post("/api/agent/message")
+      .set("x-demo-session", token)
+      .send({ message: "unlock paid supplier intelligence for packaging suppliers" })
+      .expect(200);
+
+    expect(response.body.payment.status).toBe("verified");
+    expect(response.body.payment.transactionSignature).toBe(testSignature);
+    expect(response.body.text).toContain("verified and settled");
+    expect(response.body.text).toContain("No service result was used");
+
+    const overview = await request(agentApp)
+      .get("/api/demo/business")
+      .set("x-demo-session", token)
+      .expect(200);
+    const record = overview.body.paymentAuthorizations.at(-1) as {
+      status: string;
+      settlementStatus: string;
+      fulfillmentStatus: string;
+    };
+    expect(record.status).toBe("verified");
+    expect(record.settlementStatus).toBe("settled");
+    expect(record.fulfillmentStatus).toBe("failed");
   });
 
   it("rejects a payment when service spending is disabled", async () => {

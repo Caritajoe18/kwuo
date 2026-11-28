@@ -62,7 +62,7 @@ Open `http://localhost:4000` after the local container starts; health is at `/ap
 
 Deployment transactions:
 
-- Program deploy: [`3ME84E8aMPpx2S15tz5drTcnv5TAxyAQyC8G9hVTbD4SGEXeAh6yq7KHgSKwBEJZbeSCswJRpnorrr6oAWLbKZTR`](https:x//explorer.solana.com/tx/3ME84E8aMPpx2S15tz5drTcnv5TAxyAQyC8G9hVTbD4SGEXeAh6yq7KHgSKwBEJZbeSCswJRpnorrr6oAWLbKZTR?cluster=devnet)
+- Program deploy: [`3ME84E8aMPpx2S15tz5drTcnv5TAxyAQyC8G9hVTbD4SGEXeAh6yq7KHgSKwBEJZbeSCswJRpnorrr6oAWLbKZTR`](https://explorer.solana.com/tx/3ME84E8aMPpx2S15tz5drTcnv5TAxyAQyC8G9hVTbD4SGEXeAh6yq7KHgSKwBEJZbeSCswJRpnorrr6oAWLbKZTR?cluster=devnet)
 - PDA initialization: [`57vjbdWPuCTVYsm1W6x4yajxBnTfZhbffpCpEGsqsd94FwtRm6tNREF8Dcm77L3NSkBmHCKLsJvNjPpvr4bZGrS`](https://explorer.solana.com/tx/57vjbdWPuCTVYsm1W6x4yajxBnTfZhbffpCpEGsqsd94FwtRm6tNREF8Dcm77L3NSkBmHCKLsJvNjPpvr4bZGrS?cluster=devnet)
 - Verified x402 payment: [`3BvziaEA38WpqJC7Hu2TxMkNxEneJSV5wh8yg6F9aDhDbejccMhazTpF1UfFCbanSmVr6h9a6DukymcaSK2oKXiy`](https://explorer.solana.com/tx/3BvziaEA38WpqJC7Hu2TxMkNxEneJSV5wh8yg6F9aDhDbejccMhazTpF1UfFCbanSmVr6h9a6DukymcaSK2oKXiy?cluster=devnet)
 

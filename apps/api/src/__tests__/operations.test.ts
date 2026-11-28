@@ -31,12 +31,12 @@ describe("business operations", () => {
       .expect(201);
 
     expect(saleResponse.body.sale.amount).toBe("18000.00");
-    expect(saleResponse.body.product.stock).toBe("18");
+    expect(saleResponse.body.product.stock).toBe("13");
 
     const after = await getBusiness(token);
-    expect(after.summary.cashBalance).toBe("479500.00");
-    expect(after.summary.revenue).toBe("260000.00");
-    expect(after.summary.netProfit).toBe("69500.00");
+    expect(after.summary.cashBalance).toBe("634500.00");
+    expect(after.summary.revenue).toBe("415000.00");
+    expect(after.summary.netProfit).toBe("99500.00");
 
     const inventory = await request(app)
       .get("/api/inventory")
@@ -46,7 +46,7 @@ describe("business operations", () => {
 
     const ledger = await request(app).get("/api/ledger").set("x-demo-session", token).expect(200);
     expect(ledger.body.balanced).toBe(true);
-    expect(before.summary.cashBalance).toBe("461500.00");
+    expect(before.summary.cashBalance).toBe("616500.00");
   });
 
   it("rejects insufficient stock without changing the workspace", async () => {
@@ -74,9 +74,9 @@ describe("business operations", () => {
       .expect(201);
 
     const after = await getBusiness(token);
-    expect(after.summary.cashBalance).toBe("459000.00");
-    expect(after.summary.netProfit).toBe("63000.00");
-    expect(before.summary.netProfit).toBe("65500.00");
+    expect(after.summary.cashBalance).toBe("614000.00");
+    expect(after.summary.netProfit).toBe("93000.00");
+    expect(before.summary.netProfit).toBe("95500.00");
   });
 
   it("creates and partially pays an invoice with balanced ledger entries", async () => {

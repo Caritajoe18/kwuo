@@ -23,8 +23,8 @@ import { handleAgentMessage } from "./agent.js";
 import { ServiceError } from "./errors.js";
 import {
   findPaymentAuthorization,
-  markPaymentFailed,
   markPaymentFulfilled,
+  markPaymentFulfillmentFailed,
   paymentReceiptFrom,
 } from "./paymentPolicy.js";
 import {
@@ -148,6 +148,7 @@ export function createApp(options: CreateAppOptions = {}) {
       },
       recentActivity: recentActivity(business),
       onchainIdentities: business.onchainIdentities,
+      paymentPolicy: business.paymentPolicy,
       paymentAuthorizations: business.paymentAuthorizations,
     });
   });
@@ -316,7 +317,7 @@ export function createApp(options: CreateAppOptions = {}) {
           res.json({ result: outcome.result, payment: paymentReceiptFrom(authorization) });
         })
         .catch((error: unknown) => {
-          markPaymentFailed(
+          markPaymentFulfillmentFailed(
             authorization,
             error instanceof Error ? error.message : "Paid supplier intelligence failed.",
           );

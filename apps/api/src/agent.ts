@@ -11,7 +11,8 @@ import {
   createPaymentAuthorization,
   evaluatePaymentPolicy,
   markPaymentFailed,
-  paymentReceiptFrom,
+  markPaymentFulfillmentFailed,
+  markPaymentSettled,
 } from "./paymentPolicy.js";
 import { getBusinessSummary, getLowStockProducts } from "./reporting.js";
 import { researchSuppliers } from "./supplierResearch.js";
@@ -268,7 +269,30 @@ async function handlePaidSupplierIntelligence(
     };
     const client = context.paidResourceClient ?? createX402PaidResourceClient();
     const outcome = await client.request(input, context.sessionToken);
-    const receipt = paymentReceiptFrom(authorization);
+    markPaymentSettled(authorization, {
+      transactionSignature: outcome.payment.transactionSignature,
+      payer: null,
+    });
+    if (!outcome.fulfilled) {
+      const note = outcome.notes[0] ?? "The protected service did not return data after settlement.";
+      const text = `The payment was verified and settled on Solana Devnet, but the protected supplier service did not return data. No service result was used. ${note}`;
+      markPaymentFulfillmentFailed(authorization, text);
+      business.auditEvents.push({
+        id: `${authorization.id}-fulfillment-failed`,
+        at: new Date().toISOString(),
+        actor: "system",
+        action: "payment.fulfillment_failed",
+        input: { service: request.service, query },
+        result: "rejected",
+        summary: text,
+      });
+      return makeResponse(
+        text,
+        [{ type: "supplier_research", status: "rejected", summary: text }],
+        outcome.payment,
+      );
+    }
+
     const lines = outcome.result.suppliers.map(
       (supplier, index) =>
         `${index + 1}. ${supplier.name}${supplier.price ? ` — listed ₦${Number(supplier.price).toLocaleString("en-NG")}` : " — price not published"} (${new URL(supplier.sourceUrl).hostname})`,
@@ -288,7 +312,7 @@ async function handlePaidSupplierIntelligence(
     return makeResponse(
       text,
       [{ type: "supplier_research", status: "confirmed", summary: text }],
-      { ...receipt, ...outcome.payment },
+      outcome.payment,
     );
   } catch (error) {
     const reason = error instanceof Error ? error.message : "Paid supplier service failed.";

@@ -3,6 +3,36 @@ import type { AgentResponse, BusinessSummary, DemoSession } from "@kwuo/shared";
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 const SESSION_KEY = "kwuoSession";
 
+export interface PaymentPolicyInfo {
+  enabled: boolean;
+  asset: "USDC";
+  network: "solana-devnet";
+  maxPerTransaction: string;
+  dailyLimit: string;
+  monthlyLimit: string;
+  allowedServices: string[];
+  allowedRecipients: string[];
+}
+
+export interface PaymentAuthorization {
+  id: string;
+  at: string;
+  service: string;
+  amountUsdc: string;
+  asset: "USDC";
+  network: "solana-devnet";
+  recipient: string | null;
+  policyDecision: "approved" | "rejected";
+  reason: string;
+  transactionSignature: string | null;
+  payer: string | null;
+  verificationStatus: "not_requested" | "verified" | "failed";
+  settlementStatus: "not_requested" | "settled" | "failed";
+  fulfillmentStatus: "not_started" | "fulfilled" | "failed";
+  serviceResult: string | null;
+  status: "not_required" | "policy_rejected" | "awaiting_payment" | "verified" | "failed";
+}
+
 export interface BusinessOverview {
   summary: BusinessSummary;
   counts: {
@@ -27,7 +57,8 @@ export interface BusinessOverview {
     explorerUrl: string;
     createdAt: string;
   }>;
-  paymentAuthorizations: unknown[];
+  paymentPolicy: PaymentPolicyInfo;
+  paymentAuthorizations: PaymentAuthorization[];
 }
 
 function getStoredToken(): string {

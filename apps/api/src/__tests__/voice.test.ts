@@ -74,7 +74,7 @@ describe("voice fallback", () => {
       .expect(200);
 
     expect(response.body.audioUrl).toBeNull();
-    expect(response.body.text).toContain("461,500");
+    expect(response.body.text).toContain("616,500");
   });
 
   it("uses ElevenLabs REST endpoints with the server-side key when configured", async () => {

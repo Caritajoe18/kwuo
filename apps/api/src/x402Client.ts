@@ -3,16 +3,36 @@ import { x402Client, x402HTTPClient } from "@x402/core/client";
 import { wrapFetchWithPayment } from "@x402/fetch";
 import { ExactSvmScheme } from "@x402/svm/exact/client";
 import { createKeyPairSignerFromBytes } from "@solana/kit";
+import type { PaymentReceipt, SupplierResearchResult } from "@kwuo/shared";
 import {
   PaidSupplierIntelligenceResponseSchema,
   type PaidSupplierIntelligenceInput,
-  type PaidSupplierIntelligenceResponse,
 } from "@kwuo/shared";
 import { ServiceError } from "./errors.js";
-import { PAID_SUPPLIER_INTEL_ROUTE, requireX402SignerConfig } from "./x402Config.js";
+import {
+  explorerUrlFor,
+  PAID_SUPPLIER_INTEL_ROUTE,
+  requireX402SignerConfig,
+} from "./x402Config.js";
+
+export interface PaidResourceOutcome {
+  payment: PaymentReceipt;
+  result: SupplierResearchResult;
+  fulfilled: boolean;
+  notes: string[];
+}
 
 export interface PaidResourceClient {
-  request(input: PaidSupplierIntelligenceInput, sessionToken: string): Promise<PaidSupplierIntelligenceResponse>;
+  request(input: PaidSupplierIntelligenceInput, sessionToken: string): Promise<PaidResourceOutcome>;
+}
+
+function readResourceFailure(body: unknown): string {
+  if (body && typeof body === "object") {
+    const candidate = body as { message?: unknown; error?: unknown };
+    if (typeof candidate.message === "string" && candidate.message) return candidate.message;
+    if (typeof candidate.error === "string" && candidate.error) return candidate.error;
+  }
+  return "The protected service did not return data after settlement.";
 }
 
 function parseSignerKey(raw: string): Uint8Array {
@@ -69,7 +89,7 @@ export function createX402PaidResourceClient(): PaidResourceClient {
       });
       const parsed = await httpClient.processResponse(response);
 
-      if (!response.ok || parsed.paymentStatus !== "settled") {
+      if (parsed.paymentStatus !== "settled") {
         throw new ServiceError("PAYMENT_FAILED", 502, "The protected service payment was not settled.");
       }
 
@@ -87,11 +107,34 @@ export function createX402PaidResourceClient(): PaidResourceClient {
         throw new ServiceError("PAYMENT_AMOUNT_MISMATCH", 502, "The settled amount was not approved.");
       }
 
+      const payment: PaymentReceipt = {
+        status: "verified",
+        network: config.networkLabel,
+        asset: config.assetLabel,
+        amount: config.amount,
+        transactionSignature: settlement.transaction,
+        explorerUrl: explorerUrlFor(settlement.transaction),
+      };
+
+      if (!response.ok) {
+        const note = readResourceFailure(parsed.body);
+        return {
+          payment,
+          result: {
+            suppliers: [],
+            sources: [],
+            unverifiedFields: [note],
+          },
+          fulfilled: false,
+          notes: [note],
+        };
+      }
+
       const body = PaidSupplierIntelligenceResponseSchema.parse(parsed.body);
       if (body.payment.transactionSignature !== settlement.transaction) {
         throw new ServiceError("PAYMENT_SIGNATURE_MISMATCH", 502, "The receipt did not match the settled transaction.");
       }
-      return body;
+      return { payment: body.payment, result: body.result, fulfilled: true, notes: [] };
     },
   };
 }

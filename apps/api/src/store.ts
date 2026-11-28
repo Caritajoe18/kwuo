@@ -35,8 +35,8 @@ function createSupabaseClient(): SupabaseClient | undefined {
   });
 }
 
-function cloneSeed(): BusinessData {
-  return structuredClone(createSeedBusiness());
+function cloneSeed(businessId = `ada-mini-mart-demo-${randomUUID()}`): BusinessData {
+  return { ...structuredClone(createSeedBusiness()), id: businessId };
 }
 
 class DemoStore {
@@ -124,7 +124,7 @@ class DemoStore {
   resetSession(token: string): DemoSessionRecord | undefined {
     const session = this.getSession(token);
     if (!session) return undefined;
-    session.business = cloneSeed();
+    session.business = cloneSeed(session.businessId);
     session.expiresAt = new Date(Date.now() + SESSION_TTL_MS);
     this.queuePersist(session);
     return session;

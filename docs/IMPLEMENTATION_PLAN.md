@@ -1,8 +1,8 @@
 # Kwuo Implementation Plan
 
-Status: Phases 1-7 implemented; real Devnet x402 payment verified; Anchor program and business identity PDA live on Devnet; public demo deployed at https://kwuo-tjyy.onrender.com/
+Status: Phases 1-7 implemented; real Devnet x402 payment verified; Anchor program and business identity PDA live on Devnet; public demo deployed at https://kwuo-tjyy.onrender.com/ with visible payment lifecycle, isolated sessions, async Firecrawl polling, and seed records mirrored from a full acceptance run.
 
-Date: 2026-11-27
+Date: 2026-11-28
 Source: user-provided project brief for “AI-Powered Business Operations with Agentic Payments on Solana”
 
 ## 1. Product Decision
@@ -32,7 +32,7 @@ Relevant adjacent assets exist but should be treated as reference material, not 
 
 - `/Users/carita/Downloads/academic_ai_mentor_1764859480903/frontend` — Vite/React/TypeScript/Tailwind starter.
 - `/Users/carita/Downloads/Commitlabs-Frontend` — hackathon-style frontend with wallet concepts.
-- `/Users/carita/Desktop/mmoh-drips/demo` — mature React/Vite/pnpm app with tests and CI patterns.
+- `/Users/carita/Desktop/mmoh-drips/demo` — mature React/Vite app with tests and CI patterns.
 - `/Users/carita/Desktop/rad5-projects/fendol-fish-api/src/models/ledger.js` — ledger-domain reference.
 - `/Users/carita/Desktop/rad5-projects/Rad-5-polema/Polema2/src/utilities/ledgerHelpers.ts` — TypeScript ledger reference.
 
@@ -100,11 +100,11 @@ kwuo/
   .env.example
   README.md
   package.json
-  pnpm-workspace.yaml
+  package-lock.json
   tsconfig.base.json
 ```
 
-Use one package manager. Prefer pnpm if reusing the user’s existing frontend conventions.
+Use npm consistently across this workspace.
 
 ## 5. Verified Integration Baseline
 
@@ -508,7 +508,7 @@ Do not start Phase 8 until Phases 1–7 are stable.
 Product experience:
 
 - [x] App opens without registration.
-- [x] Anonymous visitors receive isolated demo sessions.
+- [x] Anonymous visitors receive isolated demo sessions with distinct business IDs.
 - [x] Voice and text input work.
 - [x] Core operations require no wallet connection.
 - [x] Interface is conversational rather than dashboard-first.
@@ -529,6 +529,7 @@ AI and integrations:
 - [x] Ambiguous actions trigger clarification.
 - [x] ElevenLabs STT/TTS works with text fallback.
 - [x] Firecrawl results include source references and timestamps.
+- [x] Firecrawl v2 agent jobs are polled to completion before results are used.
 - [x] External content is treated as untrusted.
 - [x] Model cannot access signing keys or alter payment policy.
 
@@ -541,11 +542,13 @@ Solana and x402:
 - [x] A supported Solana Devnet payment is submitted and verified.
 - [x] Limits and allowlists are enforced server-side.
 - [x] Resource fulfillment occurs only after verification.
+- [x] Settlement success and resource fulfillment failure remain separately visible.
 - [x] Transaction signatures are recorded and independently verifiable.
 - [x] No private signing material is exposed.
 
 Payments:
 
+- [x] Payment activity card shows policy, settlement, fulfillment, and receipt without wallet details.
 - [x] Local fiat and x402 are clearly separated.
 - [x] No unsupported NGN settlement claim is made.
 - [x] Pollar is omitted or used only with a verified, tested capability.
@@ -563,7 +566,8 @@ Payments:
    - policy decision;
    - real supported Devnet payment;
    - verification and settlement;
-   - fulfilled resource;
+   - requested → policy checked → authorized → settled → resource delivered;
+   - fulfilled resource, or a truthful fulfillment failure after settlement;
    - transaction signature and explorer link.
 7. Show the initialized business identity PDA and its Devnet transaction.
 8. Reset the demo session.

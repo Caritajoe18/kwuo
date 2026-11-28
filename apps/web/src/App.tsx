@@ -8,6 +8,7 @@ import {
   synthesizeSpeech,
   transcribeAudio,
   type BusinessOverview,
+  type PaymentAuthorization,
   type VoiceStatus,
 } from "./lib/api.js";
 
@@ -36,6 +37,91 @@ function Metric({ label, value, accent = false }: { label: string; value: string
     >
       <p className="text-xs uppercase tracking-[0.16em] text-emerald-100/50">{label}</p>
       <p className="mt-2 text-xl font-semibold text-white">{value}</p>
+    </div>
+  );
+}
+
+function StageChip({ label, state }: { label: string; state: "done" | "pending" | "failed" }) {
+  const style =
+    state === "done"
+      ? "border-teal-300/40 bg-teal-300/10 text-teal-100"
+      : state === "failed"
+        ? "border-rose-400/40 bg-rose-400/10 text-rose-100"
+        : "border-white/10 bg-white/[0.03] text-emerald-100/40";
+  return (
+    <span className={`rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] ${style}`}>
+      {label}
+    </span>
+  );
+}
+
+function PaymentActivityCard({
+  payment,
+  authorization,
+}: {
+  payment?: AgentResponse["payment"];
+  authorization?: PaymentAuthorization;
+}) {
+  const settled = authorization?.settlementStatus === "settled" || Boolean(payment?.transactionSignature);
+  const fulfilled = authorization?.fulfillmentStatus === "fulfilled";
+  const failed =
+    authorization?.fulfillmentStatus === "failed" ||
+    authorization?.status === "failed" ||
+    payment?.status === "failed";
+  const transactionSignature = payment?.transactionSignature ?? authorization?.transactionSignature ?? null;
+  const receiptUrl =
+    payment?.explorerUrl ??
+    (transactionSignature ? `https://explorer.solana.com/tx/${transactionSignature}?cluster=devnet` : null);
+  const amount = payment?.amountUsdc ?? authorization?.amountUsdc ?? "0.10";
+  const stages: Array<{ label: string; state: "done" | "pending" | "failed" }> = [
+    { label: "Requested", state: "done" },
+    { label: "Policy checked", state: authorization ? "done" : "pending" },
+    {
+      label: "Authorized",
+      state: authorization?.policyDecision === "rejected" || payment?.status === "policy_rejected" ? "failed" : "done",
+    },
+    { label: "Settled", state: settled ? "done" : failed ? "failed" : "pending" },
+    {
+      label: "Resource delivered",
+      state: fulfilled ? "done" : failed || authorization?.fulfillmentStatus === "failed" ? "failed" : "pending",
+    },
+  ];
+
+  return (
+    <div className="rounded-3xl border border-teal-300/20 bg-teal-300/[0.04] p-6">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-xs uppercase tracking-[0.16em] text-teal-200/60">Agent payment</p>
+          <h3 className="mt-2 text-lg font-semibold text-white">
+            {failed ? "Settled, resource unavailable" : fulfilled ? "Delivered after settlement" : "Policy-controlled service call"}
+          </h3>
+        </div>
+        <span className="rounded-full border border-teal-300/30 px-2.5 py-1 text-[11px] text-teal-200">
+          HTTP 402
+        </span>
+      </div>
+      <p className="mt-3 text-sm text-white">${amount} USDC · Solana Devnet · hidden from the business owner</p>
+      <p className="mt-2 text-xs leading-5 text-emerald-100/50">
+        {authorization?.reason ??
+          (failed
+            ? "The protected service did not return data. No service result was used."
+            : "Approved by the embedded service spending policy.")}
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {stages.map((stage) => (
+          <StageChip key={stage.label} {...stage} />
+        ))}
+      </div>
+      {receiptUrl && (
+        <a
+          href={receiptUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-4 inline-block text-xs text-teal-200 underline decoration-teal-200/40 underline-offset-2"
+        >
+          View payment receipt
+        </a>
+      )}
     </div>
   );
 }
@@ -91,7 +177,7 @@ export function App() {
       audioUrlRef.current = null;
       setAudioUrl(null);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not reset the demo.");
+      setError(cause instanceof Error ? cause.message : "Could not reset the workspace.");
     } finally {
       setResetting(false);
     }
@@ -201,7 +287,7 @@ export function App() {
         </div>
         <div className="flex items-center gap-3">
           <span className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-emerald-100/70">
-            Demo workspace
+            Test-verified workspace
           </span>
           <button
             type="button"
@@ -209,7 +295,7 @@ export function App() {
             disabled={resetting}
             className="rounded-full border border-white/10 px-4 py-2 text-sm text-white transition hover:border-teal-300/50 hover:bg-white/5 disabled:opacity-50"
           >
-            {resetting ? "Resetting..." : "Reset demo"}
+            {resetting ? "Resetting..." : "Reset workspace"}
           </button>
         </div>
       </header>
@@ -318,10 +404,11 @@ export function App() {
                 <div className="mt-3 flex flex-wrap gap-2">
                   {[
                     "Okeke bought 5 bags of sugar",
-                    "I spent 2500 on transport",
-                    "How much profit?",
-                    "What is running low?",
-                    "Find cheaper rice",
+                    "I sold five cartons of milk for 45000 naira",
+                    "How much revenue did I make today?",
+                    "Which products are running low?",
+                    "Find packaging suppliers around Lagos and compare their prices.",
+                    "Unlock paid supplier intelligence for Lagos packaging suppliers",
                   ].map((prompt) => (
                     <button
                       type="button"
@@ -354,7 +441,7 @@ export function App() {
                   <p className="text-sm text-emerald-100/50">{summary.location} · Solo retail</p>
                 </div>
                 <span className="rounded-full bg-teal-300/15 px-3 py-1 text-xs text-teal-200">
-                  Live demo
+                  Test-verified
                 </span>
               </div>
 
@@ -371,9 +458,13 @@ export function App() {
                   <p className="mt-1 text-sm font-medium text-amber-50">
                     {formatNgn(summary.serviceAllowanceNgn)} / month
                   </p>
+                  <p className="mt-1 text-[11px] leading-4 text-emerald-100/45">
+                    ${overview.paymentPolicy.maxPerTransaction} USDC per call · ${overview.paymentPolicy.dailyLimit}/day ·{" "}
+                    {overview.paymentPolicy.allowedServices.join(", ")}
+                  </p>
                 </div>
                 <span className="rounded-full border border-teal-300/30 px-2.5 py-1 text-[11px] text-teal-200">
-                  Policy on
+                  {overview.paymentPolicy.enabled ? "Policy on" : "Policy off"}
                 </span>
               </div>
 
@@ -398,6 +489,15 @@ export function App() {
                 )}
               </div>
             </div>
+
+            {(agentResponse?.payment || overview.paymentAuthorizations.length > 0) && (
+              <PaymentActivityCard
+                payment={agentResponse?.payment}
+                authorization={
+                  overview.paymentAuthorizations[overview.paymentAuthorizations.length - 1]
+                }
+              />
+            )}
 
             <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
               <div className="flex items-center justify-between">

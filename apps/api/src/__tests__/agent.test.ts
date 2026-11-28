@@ -36,8 +36,8 @@ describe("agent tool runner", () => {
     expect(response.body.text).toContain("18,000");
 
     const business = await getBusiness(token);
-    expect(business.summary.cashBalance).toBe("479500.00");
-    expect(business.summary.revenue).toBe("260000.00");
+    expect(business.summary.cashBalance).toBe("634500.00");
+    expect(business.summary.revenue).toBe("415000.00");
   });
 
   it("records a sale spoken with number words", async () => {
@@ -48,8 +48,8 @@ describe("agent tool runner", () => {
     expect(response.body.text).toContain("18,000");
 
     const business = await getBusiness(token);
-    expect(business.summary.cashBalance).toBe("479500.00");
-    expect(business.summary.revenue).toBe("260000.00");
+    expect(business.summary.cashBalance).toBe("634500.00");
+    expect(business.summary.revenue).toBe("415000.00");
   });
 
   it("records the exact spoken transcript without mistaking the amount for quantity", async () => {
@@ -70,7 +70,7 @@ describe("agent tool runner", () => {
     expect(response.body.actions[0].type).toBe("expense_recorded");
 
     const business = await getBusiness(token);
-    expect(business.summary.cashBalance).toBe("459500.00");
+    expect(business.summary.cashBalance).toBe("614500.00");
   });
 
   it("records a buyer command with a misspelled product and deducts inventory", async () => {
@@ -89,7 +89,7 @@ describe("agent tool runner", () => {
       amount: "110000.00",
     });
 
-    expect(response.body.text).toContain("5 left");
+    expect(response.body.text).toContain("0 left");
 
     const movements = await request(app).get("/api/inventory").set("x-demo-session", token).expect(200);
     expect(
@@ -107,8 +107,8 @@ describe("agent tool runner", () => {
     expect(response.body.actions[0].type).toBe("expense_recorded");
 
     const business = await getBusiness(token);
-    expect(business.counts.sales).toBe(2);
-    expect(business.summary.cashBalance).toBe("371500.00");
+    expect(business.counts.sales).toBe(4);
+    expect(business.summary.cashBalance).toBe("526500.00");
   });
 
   it("asks for missing details without changing records", async () => {
@@ -142,7 +142,7 @@ describe("agent tool runner", () => {
     expect(stock.body.text).toContain("Rice");
 
     const profit = await sendMessage(token, "how much profit?").expect(200);
-    expect(profit.body.text).toContain("65,500");
+    expect(profit.body.text).toContain("95,500");
   });
 
   it("records an expense from plain language", async () => {
@@ -153,7 +153,7 @@ describe("agent tool runner", () => {
     expect(response.body.actions[0].status).toBe("confirmed");
 
     const business = await getBusiness(token);
-    expect(business.summary.cashBalance).toBe("459000.00");
+    expect(business.summary.cashBalance).toBe("614000.00");
   });
 
   it("replays idempotent messages without double-recording", async () => {
@@ -172,7 +172,7 @@ describe("agent tool runner", () => {
 
     expect(second.body).toEqual(first.body);
     const business = await getBusiness(token);
-    expect(business.summary.revenue).toBe("327000.00");
-    expect(business.counts.sales).toBe(3);
+    expect(business.summary.revenue).toBe("482000.00");
+    expect(business.counts.sales).toBe(5);
   });
 });

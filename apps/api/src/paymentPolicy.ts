@@ -120,6 +120,15 @@ export function markPaymentSettled(
   record.reason = "Payment verified and settled before resource fulfillment.";
 }
 
+export function markPaymentFulfillmentFailed(record: PaymentAuthorization, reason: string): void {
+  record.verificationStatus = "verified";
+  record.settlementStatus = "settled";
+  record.status = "verified";
+  record.fulfillmentStatus = "failed";
+  record.serviceResult = null;
+  record.reason = reason;
+}
+
 export function markPaymentFailed(record: PaymentAuthorization, reason: string): void {
   if (record.verificationStatus !== "verified") record.verificationStatus = "failed";
   if (record.settlementStatus !== "settled") record.settlementStatus = "failed";
