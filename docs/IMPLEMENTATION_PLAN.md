@@ -186,14 +186,15 @@ References:
 ### 5.4 ElevenLabs
 
 - Server API header: `xi-api-key`.
-- Speech-to-text endpoint: `POST https://api.elevenlabs.io/v1/speech-to-text`.
-- TTS models include Eleven v4/v4 Turbo/v3; STT includes Scribe v3 and Scribe v3 Live.
-- Browser clients should use server-minted signed URLs expiring in 15 minutes where supported.
-- `@elevenlabs/elevenlabs-js@2.80.0`; `@elevenlabs/client@1.38.0`.
+- Speech-to-text endpoint: `POST https://api.elevenlabs.io/v1/speech-to-text` with multipart `file` and `model_id`; configured default is `scribe_v3`.
+- Text-to-speech endpoint: `POST https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128`; configured default is `eleven_v4`.
+- Default voice ID: `JBFqnCBsd6RMkjVDRZzb` (“George” from the ElevenLabs voice library); override with `ELEVENLABS_VOICE_ID`.
+- Direct REST client is used; no browser SDK or client-side API key is needed.
 - Keep API keys server-side. Text input remains mandatory as fallback.
 
 References:
 
+- `https://elevenlabs.io/docs/overview`
 - `https://elevenlabs.io/docs/api-reference/authentication`
 - `https://elevenlabs.io/docs/overview/models`
 - `https://elevenlabs.io/docs/eleven-agents/overview`

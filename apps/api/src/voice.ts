@@ -1,6 +1,10 @@
 import { ServiceError } from "./errors.js";
 
-const STT_URL = "https://api.elevenlabs.io/v1/speech-to-text";
+const ELEVENLABS_BASE_URL = "https://api.elevenlabs.io";
+const DEFAULT_VOICE_ID = "JBFqnCBsd6RMkjVDRZzb";
+const DEFAULT_STT_MODEL = "scribe_v3";
+const DEFAULT_TTS_MODEL = "eleven_v4";
+const DEFAULT_OUTPUT_FORMAT = "mp3_44100_128";
 
 export interface VoiceStatus {
   enabled: boolean;
@@ -9,27 +13,31 @@ export interface VoiceStatus {
 }
 
 export function getVoiceStatus(): VoiceStatus {
-  const hasKey = Boolean(process.env.ELEVENLABS_API_KEY);
+  const hasKey = Boolean(process.env.ELEVENLABS_API_KEY?.trim());
   return {
     enabled: hasKey,
     transcriptionEnabled: hasKey,
-    speechEnabled: hasKey && Boolean(process.env.ELEVENLABS_VOICE_ID),
+    speechEnabled: hasKey,
   };
 }
 
 function requireApiKey(): string {
-  const key = process.env.ELEVENLABS_API_KEY;
+  const key = process.env.ELEVENLABS_API_KEY?.trim();
   if (!key) throw new ServiceError("VOICE_UNAVAILABLE", 503, "Voice is not configured on this deployment.");
   return key;
+}
+
+function resolveVoiceId(): string {
+  return process.env.ELEVENLABS_VOICE_ID?.trim() || DEFAULT_VOICE_ID;
 }
 
 export async function transcribeAudio(audio: Buffer, mimeType: string): Promise<string> {
   const key = requireApiKey();
   const form = new FormData();
   form.append("file", new Blob([new Uint8Array(audio)], { type: mimeType }), "voice-input.webm");
-  form.append("model_id", process.env.ELEVENLABS_STT_MODEL ?? "scribe_v3");
+  form.append("model_id", process.env.ELEVENLABS_STT_MODEL?.trim() || DEFAULT_STT_MODEL);
 
-  const response = await fetch(STT_URL, {
+  const response = await fetch(`${ELEVENLABS_BASE_URL}/v1/speech-to-text`, {
     method: "POST",
     headers: { "xi-api-key": key },
     body: form,
@@ -44,13 +52,13 @@ export async function transcribeAudio(audio: Buffer, mimeType: string): Promise<
 }
 
 export async function synthesizeSpeech(text: string): Promise<{ audioBase64: string; contentType: string } | null> {
-  const key = process.env.ELEVENLABS_API_KEY;
-  const voiceId = process.env.ELEVENLABS_VOICE_ID;
-  if (!key || !voiceId) return null;
+  const key = process.env.ELEVENLABS_API_KEY?.trim();
+  if (!key) return null;
 
-  const modelId = process.env.ELEVENLABS_TTS_MODEL ?? "eleven_v4";
+  const voiceId = resolveVoiceId();
+  const modelId = process.env.ELEVENLABS_TTS_MODEL?.trim() || DEFAULT_TTS_MODEL;
   const response = await fetch(
-    `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`,
+    `${ELEVENLABS_BASE_URL}/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=${DEFAULT_OUTPUT_FORMAT}`,
     {
       method: "POST",
       headers: {
