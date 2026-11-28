@@ -2,13 +2,21 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-kwuo-indigo: #160039;
+  --color-kwuo-purple: #5900d9;
+  --color-kwuo-violet: #a52aff;
+  --color-kwuo-lavender: #de91ff;
+  --color-kwuo-orange: #ff9100;
+  --color-kwuo-midnight: #09051b;
+  --color-kwuo-soft: #f7f5fc;
+  --color-kwuo-muted: #6b6680;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   font-family: var(--font-sans);
-  background: #07110f;
-  color: #f3f7f5;
+  color: #160039;
+  background: #f7f5fc;
 }
 
 body {
@@ -16,12 +24,185 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background:
-    radial-gradient(circle at 12% -10%, rgba(45, 212, 191, 0.16), transparent 34%),
-    radial-gradient(circle at 92% 8%, rgba(250, 204, 21, 0.1), transparent 28%),
-    #07110f;
+    radial-gradient(circle at 8% -8%, rgba(165, 42, 255, 0.13), transparent 30rem),
+    radial-gradient(circle at 96% 2%, rgba(255, 145, 0, 0.1), transparent 26rem),
+    #f7f5fc;
 }
 
 button,
 input {
   font: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px solid rgba(89, 0, 217, 0.25);
+  outline-offset: 2px;
+}
+
+.kwuo-shell {
+  color: #160039;
+}
+
+.kwuo-card {
+  border: 1px solid rgba(22, 0, 57, 0.08);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 18px 45px rgba(22, 0, 57, 0.07);
+}
+
+.kwuo-deep-card {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 30px;
+  background: linear-gradient(145deg, #09051b 0%, #160039 58%, #2a0064 100%);
+  box-shadow: 0 30px 70px rgba(22, 0, 57, 0.24);
+}
+
+.kwuo-primary-button {
+  background: linear-gradient(135deg, #5900d9, #a52aff);
+  color: #ffffff;
+  box-shadow: 0 12px 24px rgba(89, 0, 217, 0.24);
+  transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+}
+
+.kwuo-primary-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 30px rgba(89, 0, 217, 0.32);
+}
+
+.kwuo-primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.kwuo-voice-button {
+  background: linear-gradient(135deg, #ff9100, #ffb52e);
+  color: #160039;
+  box-shadow: 0 12px 28px rgba(255, 145, 0, 0.25);
+}
+
+.kwuo-voice-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.kwuo-voice-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.kwuo-voice-active,
+.kwuo-voice-button[data-active="true"] {
+  box-shadow:
+    0 0 0 8px rgba(89, 0, 217, 0.18),
+    0 0 34px rgba(165, 42, 255, 0.58),
+    0 14px 30px rgba(255, 145, 0, 0.28);
+}
+
+.kwuo-mic-glow {
+  border-color: rgba(165, 42, 255, 0.45);
+  box-shadow: inset 0 0 50px rgba(165, 42, 255, 0.12);
+}
+
+.kwuo-label {
+  color: #6b6680;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.kwuo-dark-label {
+  color: rgba(222, 145, 255, 0.72);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.kwuo-input {
+  border: 1px solid rgba(22, 0, 57, 0.12);
+  background: #ffffff;
+  color: #160039;
+}
+
+.kwuo-input::placeholder {
+  color: #8d879d;
+}
+
+.kwuo-input:focus {
+  border-color: rgba(89, 0, 217, 0.55);
+}
+
+.kwuo-input-dark {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+
+.kwuo-input-dark::placeholder {
+  color: rgba(222, 145, 255, 0.45);
+}
+
+.kwuo-input-dark:focus {
+  border-color: rgba(222, 145, 255, 0.65);
+}
+
+.kwuo-chip {
+  border: 1px solid rgba(165, 42, 255, 0.3);
+  background: rgba(243, 232, 255, 0.85);
+  color: #5900d9;
+}
+
+.kwuo-chip-orange {
+  border: 1px solid rgba(255, 145, 0, 0.28);
+  background: #fff4e5;
+  color: #8a4b00;
+}
+
+.kwuo-link {
+  color: #5900d9;
+  text-decoration-line: underline;
+  text-decoration-color: rgba(89, 0, 217, 0.35);
+  text-underline-offset: 4px;
+}
+
+.kwuo-link:hover {
+  text-decoration-color: #5900d9;
+}
+
+.kwuo-metric {
+  border: 1px solid rgba(22, 0, 57, 0.08);
+  border-radius: 18px;
+  background: #f7f5fc;
+}
+
+.kwuo-metric-accent {
+  border-color: rgba(255, 145, 0, 0.3);
+  background: linear-gradient(135deg, rgba(255, 145, 0, 0.13), rgba(222, 145, 255, 0.14));
+}
+
+.kwuo-wave-bar {
+  display: block;
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffb52e, #ff9100);
+  transform: scaleY(0.45);
+  transform-origin: center;
+}
+
+.kwuo-wave-active {
+  animation: kwuo-wave 1s ease-in-out infinite;
+}
+
+@keyframes kwuo-wave {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+
+  50% {
+    transform: scaleY(1);
+  }
 }
