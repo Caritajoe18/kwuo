@@ -193,13 +193,18 @@ async function handleSupplierResearch(message: string): Promise<AgentResponse | 
 }
 
 function paidSupplierQuery(message: string): string | undefined {
+  const verifiedSupplierRequest = /\bverified supplier (?:prices|price|quotes|quote)\b/i.test(message);
   if (
+    !verifiedSupplierRequest &&
     !/\b(?:unlock|access|buy|purchase|use paid|premium)\b/i.test(message) &&
     !/\b(?:protected|paid)\b.*\b(?:supplier|resource|service)\b/i.test(message)
   ) {
     return undefined;
   }
-  if (!/\b(?:supplier intelligence|supplier-intelligence|supplier research|resource|service)\b/i.test(message)) {
+  if (
+    !verifiedSupplierRequest &&
+    !/\b(?:supplier intelligence|supplier-intelligence|supplier research|resource|service)\b/i.test(message)
+  ) {
     return undefined;
   }
 
@@ -275,7 +280,7 @@ async function handlePaidSupplierIntelligence(
     });
     if (!outcome.fulfilled) {
       const note = outcome.notes[0] ?? "The protected service did not return data after settlement.";
-      const text = `The payment was verified and settled on Solana Devnet, but the protected supplier service did not return data. No service result was used. ${note}`;
+      const text = `I couldn't get verified supplier prices. No service result was used. ${note}`;
       markPaymentFulfillmentFailed(authorization, text);
       business.auditEvents.push({
         id: `${authorization.id}-fulfillment-failed`,
@@ -298,8 +303,8 @@ async function handlePaidSupplierIntelligence(
         `${index + 1}. ${supplier.name}${supplier.price ? ` — listed ₦${Number(supplier.price).toLocaleString("en-NG")}` : " — price not published"} (${new URL(supplier.sourceUrl).hostname})`,
     );
     const text = lines.length
-      ? `I completed the protected supplier check for ${query}: ${lines.join(" ")} Prices are leads, not confirmed quotes.`
-      : `I completed the protected supplier check for ${query}. I did not find source-backed suppliers, so I did not invent any.`;
+      ? `I got verified supplier prices for ${query}: ${lines.join(" ")} Prices are leads, not confirmed quotes.`
+      : `I checked verified supplier prices for ${query}. I did not find source-backed suppliers, so I did not invent any.`;
     business.auditEvents.push({
       id: `${authorization.id}-fulfilled`,
       at: new Date().toISOString(),
@@ -317,7 +322,7 @@ async function handlePaidSupplierIntelligence(
   } catch (error) {
     const reason = error instanceof Error ? error.message : "Paid supplier service failed.";
     markPaymentFailed(authorization, reason);
-    const text = "The protected supplier service could not be completed. No service result was used.";
+    const text = "I couldn't get verified supplier prices. No service result was used.";
     business.auditEvents.push({
       id: `${authorization.id}-failed`,
       at: new Date().toISOString(),

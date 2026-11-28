@@ -255,12 +255,12 @@ describe("x402 paid supplier intelligence", () => {
     const response = await request(agentApp)
       .post("/api/agent/message")
       .set("x-demo-session", token)
-      .send({ message: "unlock paid supplier intelligence for packaging suppliers" })
+      .send({ message: "get verified supplier prices for packaging suppliers" })
       .expect(200);
 
     expect(response.body.payment.status).toBe("verified");
     expect(response.body.payment.transactionSignature).toBe(testSignature);
-    expect(response.body.text).toContain("verified and settled");
+    expect(response.body.text).toContain("couldn't get verified supplier prices");
     expect(response.body.text).toContain("No service result was used");
 
     const overview = await request(agentApp)

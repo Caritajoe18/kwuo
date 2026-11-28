@@ -408,7 +408,7 @@ export function App() {
                     "How much revenue did I make today?",
                     "Which products are running low?",
                     "Find packaging suppliers around Lagos and compare their prices.",
-                    "Unlock paid supplier intelligence for Lagos packaging suppliers",
+                    "Get verified supplier prices for Lagos packaging",
                   ].map((prompt) => (
                     <button
                       type="button"
